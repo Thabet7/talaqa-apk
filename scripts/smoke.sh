@@ -3,6 +3,7 @@
 export LC_ALL=C.UTF-8 PYTHONUTF8=1
 mkdir -p smoke
 adb install -r dist/talaqa-debug.apk | tee smoke/install.txt
+adb shell dumpsys package app.talaqa.english | grep -E "versionName|versionCode|android.permission.(RECORD_AUDIO|VIBRATE)" > smoke/perms.txt
 adb logcat -c
 adb shell am start -n app.talaqa.english/.MainActivity
 sleep 15

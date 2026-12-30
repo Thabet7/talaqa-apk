@@ -45,6 +45,9 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           ls -la "$APK"
           unzip -l "$APK" | grep -E "assets/public/(index.html|js/main.js|css/app.css)" 
+          AAPT2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1); "$AAPT2" dump permissions "$APK" | tee permissions.txt || true
+          grep -q RECORD_AUDIO permissions.txt
+          keytool -printcert -jarfile "$APK" | grep -E "SHA256|Owner" || true
           mkdir -p dist && cp "$APK" dist/talaqa-debug.apk
 
       - uses: actions/upload-artifact@v4

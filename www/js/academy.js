@@ -223,12 +223,12 @@ function speakPractice(cfg){
     phase==='speak' ? (canMic ? live : h('div',{class:'hint'},'التعرّف على الصوت غير متاح. تحدّث بصوت عالٍ، وبعدها اكتب ما قلته.')) : null,
     actions, out); };
   const setActions=(...btns)=>actions.replaceChildren(...btns.filter(Boolean));
-  const tick=(onEnd)=>{ clearInterval(iv); timer.textContent=T.fmtTime(left); iv=setInterval(()=>{ left--; used++; timer.textContent=T.fmtTime(Math.max(0,left)); if(left<=0){ clearInterval(iv); onEnd(); } },1000); };
+  const tick=(onEnd)=>{ clearInterval(iv); timer.textContent=T.fmtTime(left); iv=setInterval(()=>{ left--; used++; timer.textContent=T.fmtTime(Math.max(0,left)); if(left>0&&left<=5) T.sfx('tick'); if(left<=0){ clearInterval(iv); onEnd(); } },1000); };
   const startSpeak=()=>{ phase='speak'; left=cfg.secs; used=0; text=''; live.textContent='…'; render();
-    if(canMic) rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; live.textContent=t||'…'; }, onError:()=>{}, onEnd:t=>{ if(t) text=t; }});
+    T.sfx('rec'); if(canMic) rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; live.textContent=t||'…'; }, onError:c=>T.toast(T.stt.errMsg(c),5000), onEnd:t=>{ if(t) text=t; }});
     setActions(h('button',{class:'btn primary block',onclick:stopSpeak},'أنهيت الحديث')); tick(stopSpeak); };
   const startPrep=()=>{ phase='prep'; left=cfg.prep; render(); setActions(h('button',{class:'btn primary block',onclick:()=>{ clearInterval(iv); startSpeak(); }},'جاهز، ابدأ الآن')); tick(startSpeak); };
-  const stopSpeak=()=>{ clearInterval(iv); const secs=used; try{rec&&rec.stop();}catch(e){}; phase='done'; setTimeout(()=>review(secs),canMic?600:0); };
+  const stopSpeak=()=>{ clearInterval(iv); const secs=used; T.sfx('stop'); try{rec&&rec.stop();}catch(e){}; phase='done'; setTimeout(()=>review(secs),canMic?600:0); };
   const review=secs=>{ render(); const ta=h('textarea',{class:'field en',dir:'ltr',placeholder:'اكتب أو صحّح ما قلته…'}); ta.value=text||'';
     out.replaceChildren(h('div',{class:'col gap16'}, h('div',{class:'b'},canMic?'هذا ما فهمناه من كلامك (صحّحه إن أخطأ التعرّف):':'اكتب ما قلته كما تتذكره:'), ta,
       h('div',{class:'row'}, h('button',{class:'btn primary grow',onclick:()=>evaluate(ta.value,secs,ta)},'قيّم كلامي'), h('button',{class:'btn secondary grow',onclick:()=>{ phase='ready'; text=''; out.replaceChildren(); setReady(); render(); }},'أعد المحاولة')),

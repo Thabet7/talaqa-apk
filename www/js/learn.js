@@ -152,7 +152,7 @@ V.shadow = (s, api) => { const it=s.it; let tries=0, rec=null, graded=false; set
     micBtn=h('button',{class:'iconbtn big','aria-label':'ابدأ التحدث',onclick:()=>{
       if(rec){ rec.stop(); return; }
       T.tts.stop(); micBtn.classList.add('rec'); out.replaceChildren(h('div',{class:'muted center'},'تحدّث الآن…'));
-      rec=T.stt.start({ onError:()=>{ T.toast('تعذّر استخدام الميكروفون هنا.'); }, onEnd:(txt)=>{ rec=null; micBtn.classList.remove('rec'); if(!T.stt.supported()){ api.rerender(); return; }
+      T.sfx('rec'); rec=T.stt.start({ onInterim:t=>{ out.replaceChildren(h('div',{class:'en center',dir:'ltr',style:{fontSize:'1.15rem'}},t||'…')); }, onError:c=>{ T.toast(T.stt.errMsg(c),5000); }, onEnd:(txt)=>{ rec=null; micBtn.classList.remove('rec'); T.sfx('stop'); if(!T.stt.supported()){ api.rerender(); return; }
         if(!txt){ out.replaceChildren(h('div',{class:'muted center'},'لم أسمع شيئاً. جرّب مرة ثانية.')); return; }
         const c=T.compare(it.en,txt); tries++;
         out.replaceChildren(h('div',{class:'en center',dir:'ltr',style:{fontSize:'1.2rem'}}, c.marks.map(m=>h('span',{class:'mk '+(m.ok?'ok':'no')}, m.w+' '))), h('div',{class:'center b'}, 'التطابق: '+Math.round(c.score*100)+'%'));
@@ -175,7 +175,7 @@ V.talk = (s, api) => { const m=s.m, sp=m.sp; let rec=null, text='';
   ta.addEventListener('input',upd);
   const micBtn = canMic ? h('button',{class:'iconbtn big','aria-label':'ابدأ التسجيل',onclick:()=>{
       if(rec){ rec.stop(); return; } T.tts.stop(); micBtn.classList.add('rec'); text='';
-      rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; tr.textContent=t||'…'; upd(); }, onError:()=>T.toast('الميكروفون غير متاح هنا.'), onEnd:t=>{ rec=null; micBtn.classList.remove('rec'); if(t) text=t; tr.textContent=text||'…'; upd(); if(!T.stt.supported()) api.rerender(); }});
+      T.sfx('rec'); rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; tr.textContent=t||'…'; upd(); }, onError:c=>T.toast(T.stt.errMsg(c),5000), onEnd:t=>{ rec=null; micBtn.classList.remove('rec'); T.sfx('stop'); if(t) text=t; tr.textContent=text||'…'; upd(); if(!T.stt.supported()) api.rerender(); }});
   }}, T.icon('mic')) : null;
   upd();
   return h('div',{class:'col gap16'}, h('span',{class:'kicker'},'مهمة التحدث'), h('div',{class:'prompt'}, sp.q),
@@ -211,7 +211,7 @@ T.runSession = cfg => {
         if(ok){ const g=info.xp||(step.retry?5:10); S.xp+=g; T.addXp(g); T.sfx('ok'); } else { T.sfx('no');
           if(!step.retry && !step.noRetry){ let end=S.i+1; while(end<S.steps.length && S.steps[end].sp===step.sp) end++; S.steps.splice(Math.min(S.i+4,end),0,Object.assign({},step,{retry:true})); } }
         if(cfg.srs && step.it) T.srs.grade(step.it.id, ok);
-        const box=h('div',{class:'fb '+(ok?'ok':'no')}, h('div',{class:'b'}, ok ? PRAISE[Math.floor(Math.random()*PRAISE.length)]+' +'+(info.xp||(step.retry?5:10)) : 'ولا يهمّك، هيك نتعلّم.'),
+        const box=h('div',{class:'fb '+(ok?'ok':'no')}, h('div',{class:'b'}, ok ? PRAISE[Math.floor(Math.random()*PRAISE.length)]+' +'+(info.xp||(step.retry?5:10))+(T.combo>=3?'   🔥 '+T.combo+' متتالية':'') : 'ولا يهمّك، هيك نتعلّم.'),
           (!ok && info.correct) ? h('div',{style:{color:'var(--ink)'}}, 'الجواب الصحيح: ', h('span',{class:'ans'}, info.correct)) : null,
           info.explain ? h('div',{class:'sm',style:{color:'var(--ink)'}}, rich(info.explain)) : null, info.extra||null);
         body.append(box); box.scrollIntoView({block:'nearest',behavior:'smooth'});

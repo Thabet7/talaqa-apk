@@ -99,6 +99,32 @@ T.routes.home = () => {
       !hasSrs ? h('div',{class:'note'},'نصيحة: بعد إنهاء أول مهمتين تبدأ بطاقات المراجعة بالظهور هنا.') : null)));
 };
 
+/* ---------- audio diagnostics ---------- */
+T.routes.diag = () => {
+  const rows=h('div',{class:'col'}), out=h('div',{class:'card flat en',dir:'ltr',style:{minHeight:'64px'}},h('span',{class:'muted'},'…'));
+  const row=(k,v,ok)=>h('div',{class:'diag-row'},h('span',null,k),h('b',{style:{color:ok===true?'var(--good)':ok===false?'var(--bad)':'var(--ink)'}},v));
+  const refresh=async()=>{ const d=await T.stt.diag(); const vs=T.tts.voices.length;
+    rows.replaceChildren(
+      row('نوع التعرّف على الصوت', d.native?'أندرويد (أصلي)':d.web?'المتصفح':'غير متوفر', d.native||d.web),
+      d.native ? row('خدمة التعرّف على الجهاز', d.available?'متوفرة':'غير متوفرة', !!d.available) : null,
+      d.native ? row('إذن الميكروفون', ({granted:'ممنوح','prompt':'لم يُطلب بعد','prompt-with-rationale':'لم يُطلب بعد',denied:'مرفوض'})[d.perm]||String(d.perm), d.perm==='granted') : null,
+      row('أصوات النطق الإنجليزية', vs?String(vs):'لا يوجد', !!vs),
+      row('المؤثرات الصوتية', T.S.set.sfx?'مفعّلة':'متوقفة', !!T.S.set.sfx)); };
+  const testMic=h('button',{class:'btn primary block',onclick:()=>{
+      if(!T.stt.supported()){ T.toast(T.stt.errMsg('no-service'),5000); return; }
+      out.replaceChildren(h('span',{class:'muted'},'Say a sentence in English…')); T.sfx('rec'); testMic.disabled=true;
+      T.stt.start({ onInterim:t=>{ out.textContent=t||'…'; }, onError:c=>{ out.replaceChildren(h('span',{style:{color:'var(--bad)'},dir:'rtl'},T.stt.errMsg(c))); },
+        onEnd:t=>{ testMic.disabled=false; T.sfx('stop'); if(t) out.textContent=t; else if(!out.querySelector('span')) out.replaceChildren(h('span',{class:'muted',dir:'rtl'},'لم يُلتقط كلام.')); refresh(); } }); }},T.icon('mic'),' اختبر الميكروفون وتحدّث بالإنجليزية');
+  T.page('me', h('div',{class:'col gap16'},
+    h('div',{class:'row'},h('button',{class:'iconbtn','aria-label':'رجوع',onclick:()=>T.go('me')},T.icon('back')),h('h2',null,'تشخيص الميكروفون والصوت')),
+    h('div',{class:'card col'},rows),
+    h('div',{class:'card col'},h('h3',null,'جرّب الميكروفون'),testMic,out,h('div',{class:'xs muted'},'إن ظهر النص هنا فالتعرّف يعمل. إن لم يظهر، أرسل لي ما كُتب في الجدول أعلاه.')),
+    h('div',{class:'card col'},h('h3',null,'جرّب المؤثرات'),
+      h('div',{class:'row wrap'},[['ok','صح'],['no','خطأ'],['done','إنجاز'],['star','نجمة'],['streak','سلسلة'],['coin','نقاط'],['go','انطلق']].map(([k,l])=>h('button',{class:'btn secondary',onclick:()=>{ T.sfx(k); }},l))),
+      h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! Your speakers are working.')},T.icon('speaker'),' جرّب صوت النطق'))));
+  refresh();
+};
+
 /* ---------- me ---------- */
 T.routes.me = () => {
   const S=T.S, lv=T.level(S.xp), plc=S.placement;
@@ -125,7 +151,10 @@ T.routes.me = () => {
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'سرعة النطق'),seg([[.75,'بطيئة'],[.92,'عادية'],[1.1,'سريعة']],()=>S.set.rate,v=>pref('rate',v))),
       voiceSel ? h('div',{class:'col gap8'},h('label',{class:'b sm'},'الصوت'),voiceSel) : h('div',{class:'xs muted'},'لا توجد أصوات إنجليزية مثبّتة على هذا الجهاز.'),
       h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! I am ready to practice English with you.')},T.icon('speaker'),' جرّب الصوت'),
-      sw('المؤثرات الصوتية','نغمات قصيرة عند الصح والخطأ',()=>S.set.sfx,v=>pref('sfx',v))),
+      sw('المؤثرات الصوتية','نغمات حماسية عند الصح والخطأ والإنجاز',()=>S.set.sfx,v=>{ pref('sfx',v); if(v) T.sfx('done'); }),
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'مستوى المؤثرات'),h('input',{class:'vol',type:'range',min:'0.2',max:'1',step:'0.05',value:String(typeof S.set.vol==='number'?S.set.vol:.8),'aria-label':'مستوى المؤثرات',oninput:e=>{ S.set.vol=+e.target.value; T.save(); },onchange:()=>T.sfx('ok')})),
+      sw('الاهتزاز','اهتزاز خفيف مع الإجابات والإنجازات',()=>S.set.vib!==false,v=>{ pref('vib',v); if(v) T.haptic('done'); }),
+      h('button',{class:'btn secondary',onclick:()=>T.go('diag')},T.icon('mic'),' تشخيص الميكروفون والصوت')),
     grp('الراحة والتركيز',
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'المظهر'),seg([['auto','تلقائي'],['light','فاتح'],['dark','داكن']],()=>S.set.theme,v=>pref('theme',v))),
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'حجم الخط'),seg([[.9,'صغير'],[1,'عادي'],[1.15,'كبير'],[1.3,'أكبر']],()=>S.set.fs,v=>pref('fs',v))),

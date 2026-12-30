@@ -175,26 +175,35 @@ function writeScreen(){
   upd();
 }
 function speakScreen(){
-  const S=D.speakPrompt; let rec=null, text='', left=S.sec, iv=0; const canMic=T.stt.supported();
+  const S=D.speakPrompt; let rec=null, text='', left=S.sec, iv=0, busy=false; const canMic=T.stt.supported();
+  const wc=t=>t.trim()?t.trim().split(/\s+/).length:0;
   const tr=h('div',{class:'card flat en block-en',dir:'ltr',style:{minHeight:'96px'}}, h('span',{class:'muted'},canMic?'Your words will appear here…':''));
-  const ta=h('textarea',{class:'field en',dir:'ltr',placeholder:'Type what you would say…'});
-  const timer=h('div',{class:'timer center'},T.fmtTime(left));
-  const submit=h('button',{class:'btn primary block',disabled:true,onclick:()=>{ P.speak.text = canMic ? text : ta.value; P.speak.typed=!canMic; P.part='result'; persist(); finish(); }},'أنهِ الاختبار وشاهد النتيجة');
-  const mic=h('button',{class:'iconbtn big','aria-label':'ابدأ التسجيل',onclick:()=>{
-      if(rec){ rec.stop(); return; }
-      mic.classList.add('rec'); left=S.sec; text='';
-      rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; tr.textContent=t||'…'; },
-        onError:()=>{ T.toast('الميكروفون غير متاح هنا. اكتب إجابتك بدلاً من ذلك.'); },
-        onEnd:t=>{ clearInterval(iv); rec=null; mic.classList.remove('rec'); if(t) text=t; submit.disabled=(text.trim().split(/\s+/).length<8); if(!T.stt.supported()){ location.hash=location.hash; speakScreen(); } }});
-      iv=setInterval(()=>{ left--; timer.textContent=T.fmtTime(left); if(left<=0&&rec) rec.stop(); },1000);
+  const ta=h('textarea',{class:'field en',dir:'ltr',placeholder:canMic?'اضغط الميكروفون وتحدّث، وصحّح النص هنا إن أخطأ التعرّف…':'Type what you would say…'});
+  const timer=h('div',{class:'timer center'},T.fmtTime(left)); const cnt=h('div',{class:'countin center'});
+  const submit=h('button',{class:'btn primary block',disabled:true,onclick:()=>{ clearInterval(iv); P.speak.text = ta.value; P.speak.typed=!canMic||!text; P.part='result'; persist(); finish(); }},'أنهِ الاختبار وشاهد النتيجة');
+  const upd=()=>{ submit.disabled = wc(ta.value)<8; };
+  ta.addEventListener('input',()=>{ text=ta.value; upd(); });
+  const stopRec=()=>{ clearInterval(iv); if(rec){ T.sfx('stop'); rec.stop(); } };
+  T.leave=()=>{ clearInterval(iv); if(cnt.cancel) cnt.cancel(); };
+  const mic=h('button',{class:'iconbtn big','aria-label':'ابدأ التسجيل',onclick:async()=>{
+      if(rec){ stopRec(); return; } if(busy) return; busy=true;
+      if(!await T.stt.ensure()){ busy=false; T.toast(T.stt.errMsg('not-allowed'),6000); return; }
+      mic.classList.add('rec'); left=S.sec; text=''; ta.value=''; tr.textContent='…'; timer.textContent=T.fmtTime(left);
+      const go = await T.countIn(cnt); if(!go){ busy=false; return; } setTimeout(()=>{ cnt.textContent=''; },700);
+      T.sfx('rec');
+      rec=T.stt.start({continuous:true,onInterim:t=>{ text=t; tr.textContent=t||'…'; ta.value=t; upd(); },
+        onError:c=>{ T.toast(T.stt.errMsg(c),6000); },
+        onEnd:t=>{ clearInterval(iv); rec=null; busy=false; mic.classList.remove('rec'); if(t){ text=t; ta.value=t; tr.textContent=t; } upd();
+          if(!T.stt.supported()){ speakScreen(); } else if(!t){ T.toast('لم يُلتقط كلام. اضغط الميكروفون وحاول مرة ثانية، أو اكتب إجابتك في الصندوق.',4500); } }});
+      iv=setInterval(()=>{ left--; timer.textContent=T.fmtTime(Math.max(0,left)); if(left>0&&left<=5) T.sfx('tick'); if(left<=0){ stopRec(); } },1000);
   }}, T.icon('mic'));
-  ta.addEventListener('input',()=>{ submit.disabled=(ta.value.trim().split(/\s+/).length<8); });
+  upd();
   page(leaveBar('التحدث', 1, 2, '4/4'), h('div',{class:'col gap16'},
     h('span',{class:'kicker'},'مهمة تحدّث قصيرة'),
     h('div',{class:'prompt en block-en',dir:'ltr'}, S.en),
-    canMic ? [h('div',{class:'hint'},'اضغط الميكروفون وتحدّث حوالي '+S.sec+' ثانية بالإنجليزية، ثم اضغط مرة ثانية للإيقاف.'), timer, h('div',{class:'row',style:{justifyContent:'center'}},mic), tr]
+    canMic ? [h('div',{class:'hint'},'اضغط الميكروفون، وبعد عدّ 3-2-1 تحدّث حوالي '+S.sec+' ثانية بالإنجليزية، ثم اضغط مرة ثانية للإيقاف. تستطيع تصحيح النص بعدها.'), timer, cnt, h('div',{class:'row',style:{justifyContent:'center'}},mic), ta]
            : [h('div',{class:'hint'},'التعرّف على الصوت غير متاح هنا. اكتب ما كنت ستقوله بصوت مرتفع (جملتان أو ثلاث على الأقل). النتيجة ستكون تقديرية أكثر.'), ta]),
-    h('div',{class:'col gap8'}, submit, h('button',{class:'btn ghost',onclick:()=>{ P.speak.skipped=true; P.part='result'; persist(); finish(); }},'تخطَّ التحدث وأنهِ الاختبار')));
+    h('div',{class:'col gap8'}, submit, h('button',{class:'btn ghost',onclick:()=>{ clearInterval(iv); P.speak.skipped=true; P.part='result'; persist(); finish(); }},'تخطَّ التحدث وأنهِ الاختبار')));
 }
 
 /* ---------- scoring ---------- */

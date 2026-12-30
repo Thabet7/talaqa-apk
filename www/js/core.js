@@ -144,17 +144,80 @@ T.flame = () => h('span',{style:{display:'inline-flex'},html:'<svg viewBox="0 0 
 T.starFill = () => h('span',{style:{display:'inline-flex'},html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--gold)" d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L3 9.6l6.3-.8z"/></svg>'});
 T.logo = () => h('span',{style:{display:'inline-flex',color:'var(--brand)'},html:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 29V15a11 11 0 0 1 22 0v14z" fill="currentColor"/><rect x="5" y="19" width="22" height="3" fill="var(--bg)" opacity=".4"/><rect x="5" y="25" width="22" height="3" fill="var(--bg)" opacity=".4"/><circle cx="16" cy="13" r="3" fill="var(--gold)"/></svg>'});
 
-/* ---------- sound effects ---------- */
-let actx=null;
-T.sfx = kind => {
-  if(!T.S.set.sfx) return;
+/* ---------- sound & haptics ---------- */
+let actx=null, master=null, lastOk=0;
+T.combo = 0;
+const vol = () => { const v=T.S.set.vol; return (typeof v==='number') ? v : .8; };
+function audio(){
   try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const seq = { ok:[[660,.09],[880,.12]], no:[[220,.16]], done:[[523,.09],[659,.09],[784,.09],[1047,.2]], tap:[[500,.04]] }[kind]||[];
-    let t = actx.currentTime;
-    seq.forEach(([f,d])=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type= kind==='no'?'triangle':'sine'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.12,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d+.02); t+=d*.9; });
+    if(!actx){
+      const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+      actx=new C(); master=actx.createGain();
+      const comp=actx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
+      const dly=actx.createDelay(.3); dly.delayTime.value=.11; const fb=actx.createGain(); fb.gain.value=.22; const wet=actx.createGain(); wet.gain.value=.25;
+      master.connect(comp); master.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(comp); comp.connect(actx.destination);
+    }
+    if(actx.state==='suspended') actx.resume();
+    master.gain.value = Math.pow(vol(),1.6)*1.1;
+    return actx;
+  }catch(e){ return null; }
+}
+// one note: oscillator + fast attack + exponential decay (+ optional pitch slide)
+function note(t, f, d, o={}){
+  const a=actx, osc=a.createOscillator(), g=a.createGain(); osc.type=o.type||'sine'; osc.frequency.setValueAtTime(f,t);
+  if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  const peak=o.g||.3; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+(o.a||.008)); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t+d+.05);
+}
+// bell/marimba-like: fundamental + bright partial with shorter decay
+function bell(t, f, d, g=.3){ note(t,f,d,{type:'sine',g:g}); note(t,f*2,d*.55,{type:'triangle',g:g*.45}); note(t,f*3.01,d*.25,{type:'sine',g:g*.18}); }
+const PENTA=[0,2,4,7,9,12,14,16];            // semitone steps for the combo climb (major pentatonic)
+const hz=(base,semi)=>base*Math.pow(2,semi/12);
+const SFX = {
+  tap:  t=>{ note(t,880,.05,{type:'triangle',g:.08}); },
+  ok:   t=>{ const s=PENTA[Math.min(T.combo,PENTA.length)-1]||0, b=hz(523.25,s);
+            bell(t,b,.22,.34); bell(t+.075,b*1.2599,.22,.34); bell(t+.15,b*1.4983,.45,.38);
+            if(T.combo>=3){ bell(t+.24,b*2,.5,.28); } },
+  no:   t=>{ note(t,311,.2,{type:'triangle',to:233,g:.26}); note(t+.14,233,.34,{type:'triangle',to:174,g:.26}); },
+  done: t=>{ [523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(t+i*.11,f,.4,.36));
+            [523.25,659.25,783.99,1046.5].forEach(f=>note(t+.5,f,1.1,{type:'triangle',g:.14,a:.02}));
+            bell(t+.5,1567.98,.9,.3); bell(t+.72,2093,.8,.22); },
+  star: t=>{ note(t,400,.45,{type:'sine',to:1800,g:.16}); [1318.5,1760,2349].forEach((f,i)=>bell(t+.28+i*.09,f,.5,.26)); },
+  coin: t=>{ bell(t,1567.98,.14,.28); bell(t+.07,2093,.3,.28); },
+  rec:  t=>{ note(t,660,.09,{type:'triangle',g:.3}); note(t+.09,990,.16,{type:'triangle',g:.34}); },
+  stop: t=>{ note(t,990,.09,{type:'triangle',g:.3}); note(t+.09,660,.18,{type:'triangle',g:.3}); },
+  count:t=>{ note(t,740,.13,{type:'square',g:.12}); note(t,1480,.1,{type:'sine',g:.14}); },
+  go:   t=>{ note(t,1046.5,.34,{type:'square',g:.12}); bell(t,1568,.5,.32); bell(t+.08,2093,.5,.26); },
+  tick: t=>{ note(t,1500,.03,{type:'square',g:.07}); },
+  streak:t=>{ [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>bell(t+i*.07,f,.28,.3)); bell(t+.5,1318.5,.7,.3); }
+};
+T.sfx = kind => {
+  if(kind==='ok'){ const now=Date.now(); T.combo = (now-lastOk<45000) ? T.combo+1 : 1; lastOk=now; } else if(kind==='no'){ T.combo=0; }
+  T.haptic(kind);
+  if(!T.S.set.sfx || !SFX[kind]) return;
+  const a=audio(); if(!a) return;
+  try{ SFX[kind](a.currentTime+.01); }catch(e){}
+};
+T.sfxReset = () => { T.combo=0; lastOk=0; };
+const HAP = { tap:['impact','LIGHT'], ok:['impact','MEDIUM'], no:['notification','WARNING'], done:['notification','SUCCESS'], star:['notification','SUCCESS'], streak:['notification','SUCCESS'], rec:['impact','HEAVY'], stop:['impact','LIGHT'], count:['impact','LIGHT'], go:['impact','HEAVY'] };
+const PAT = { tap:12, ok:22, no:[40,50,40], done:[25,60,25,60,90], star:[25,60,25,60,90], streak:[25,60,25,60,90], rec:35, stop:18, count:14, go:45 };
+T.haptic = kind => {
+  if(T.S.set.vib===false || !HAP[kind]) return;
+  try{
+    const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if(H){ const [m,v]=HAP[kind]; if(m==='impact') H.impact({style:v}); else H.notification({type:v}); return; }
+    if(navigator.vibrate) navigator.vibrate(PAT[kind]);
   }catch(e){}
 };
+// very soft tick on buttons and tabs so the app feels alive
+document.addEventListener('click', e=>{ const b=e.target && e.target.closest && e.target.closest('.btn,.tab,.chip,.seg button'); if(b && !b.disabled) { if(T.S.set.sfx){ const a=audio(); if(a) SFX.tap(a.currentTime+.005); } T.haptic('tap'); } }, true);
+// 3-2-1 count-in with beeps; resolves when done (or immediately if cancelled)
+T.countIn = (box, n=3) => new Promise(res=>{
+  let k=n, dead=false; const step=()=>{ if(dead) return;
+    if(k>0){ box.textContent=String(k); box.classList.add('pop'); T.sfx('count'); k--; setTimeout(()=>{ box.classList.remove('pop'); step(); },750); }
+    else { box.textContent='تحدّث الآن!'; T.sfx('go'); res(true); } };
+  step(); box.cancel=()=>{ dead=true; res(false); };
+});
 
 /* ---------- text to speech ---------- */
 const tts = T.tts = { token:0, fails:0, broken:false, voices:[] };
@@ -197,17 +260,87 @@ tts.script = async (lines, o={}) => {
 };
 tts.stop = () => { tts.token++; try{ speechSynthesis.cancel(); }catch(e){} };
 
-/* ---------- speech recognition (optional) ---------- */
-const stt = T.stt = { Ctor: window.SpeechRecognition||window.webkitSpeechRecognition, blocked:false };
-stt.supported = () => !!stt.Ctor && !stt.blocked;
+/* ---------- speech recognition: browser API, or Android native recognizer (Capacitor plugin) ---------- */
+const stt = T.stt = { Ctor: window.SpeechRecognition||window.webkitSpeechRecognition, blocked:false, active:null };
+const NATIVE = () => { try{ const c=window.Capacitor; if(!c||!c.Plugins||!c.Plugins.SpeechRecognition) return null; if(c.isNativePlatform && !c.isNativePlatform()) return null; return c.Plugins.SpeechRecognition; }catch(e){ return null; } };
+stt.native = () => !!NATIVE();
+stt.supported = () => !stt.blocked && (stt.native() || !!stt.Ctor);
+stt.errMsg = code => ({
+  'not-allowed':'الميكروفون مغلق لهذا التطبيق. افتح إعدادات الهاتف ثم التطبيقات ثم «طلاقة» ثم الأذونات، وفعّل الميكروفون.',
+  'no-service':'خدمة التعرّف على الصوت غير متوفرة على هذا الهاتف (تحتاج تطبيق Google وخدمات الكلام). سنكمل بالكتابة.',
+  'no-speech':'لم أسمع شيئاً. اقترب من الميكروفون وجرّب مرة ثانية.',
+  'audio':'تعذّر تشغيل الميكروفون. تأكد أن تطبيقاً آخر لا يستخدمه ثم أعد المحاولة.',
+  'network':'التعرّف على الصوت يحتاج اتصالاً بالإنترنت أو حزمة إنجليزية محمّلة على الهاتف.'
+}[code] || 'تعذّر استخدام الميكروفون الآن. جرّب مرة ثانية.');
+// ask for the microphone: friendly explanation once, then the system dialog
+async function nativePerm(P){
+  try{
+    let s = await P.checkPermissions(); let st = s && s.speechRecognition;
+    if(st==='granted') return true;
+    if(!T.S.set.micPrimed){
+      const go = await new Promise(res=>T.modal({ title:'نحتاج الميكروفون', dismiss:false,
+        body:h('div',{class:'col gap8'}, h('p',null,'لنسمع نطقك ونكتب ما قلته أمامك. التطبيق نفسه لا يحفظ أي تسجيل.'), h('p',{class:'sm muted'},'التعرّف يتم عبر خدمة Google في هاتفك، وقد تعالج الصوت على خوادمها أو على الجهاز بحسب الإعدادات.')),
+        actions:[{label:'متابعة',onclick:()=>res(true)},{label:'ليس الآن',kind:'secondary',onclick:()=>res(false)}] }));
+      T.S.set.micPrimed=true; T.save(); if(!go) return false;
+    }
+    s = await P.requestPermissions(); return !!(s && s.speechRecognition==='granted');
+  }catch(e){ return false; }
+}
+function startNative(P, o){
+  let finalText='', seg='', stopped=false, ended=false, quick=0, t0=0, lastEvt=0, poll=0, settle=0, hook=null, silent=false, sessions=0;
+  const full = () => (finalText+' '+seg).trim();
+  const emit = () => { if(!silent && o.onInterim) o.onInterim(full()); };
+  const finish = err => { if(ended) return; ended=true; clearInterval(poll); clearTimeout(settle); try{ hook&&hook.remove(); }catch(e){} if(stt.active===api) stt.active=null;
+    try{ P.stop(); }catch(e){} if(!silent && o.onEnd) o.onEnd(full(), !!err); };
+  const fail = code => { if(code==='no-service') stt.blocked=true; if(!silent && o.onError) o.onError(code); finish(code); };
+  // a recognizer session ended (silence / error / stop): wait for the last results, then continue or finish
+  const sessionOver = () => { clearInterval(poll); const wait=()=>{ if(ended) return;
+      const quiet = Date.now()-lastEvt; if(quiet<900 && Date.now()-t0<60000){ settle=setTimeout(wait,250); return; }
+      if(seg){ finalText=(finalText+' '+seg).trim(); seg=''; quick=0; } else if(Date.now()-t0<2500){ quick++; }
+      if(!stopped && o.continuous && !finalText && sessions>=4) finish(false); else if(!stopped && o.continuous && quick<3) begin(); else if(!stopped && o.continuous) fail('audio'); else finish(false); };
+    lastEvt=Math.max(lastEvt, Date.now()-300); settle=setTimeout(wait,400); };
+  async function begin(){
+    if(ended) return; seg=''; t0=Date.now(); lastEvt=t0; sessions++;
+    try{ await P.start({ language:o.lang||'en-US', maxResults:1, partialResults:true, popup:false }); }
+    catch(e){ const m=String(e&&e.message||e).toLowerCase(); return fail(m.includes('permission')?'not-allowed': m.includes('not available')||m.includes('unavailable')||m.includes('not implemented')?'no-service':'audio'); }
+    if(stopped||ended){ try{P.stop();}catch(e){} return sessionOver(); }
+    clearInterval(poll); poll=setInterval(async()=>{ try{ const r=await P.isListening(); if(!r.listening && Date.now()-t0>800){ sessionOver(); } }catch(e){} },250);
+  }
+  const api = {
+    stop(){ if(stopped) return; stopped=true; try{ P.stop(); }catch(e){} setTimeout(()=>finish(false),4500); },
+    abort(){ silent=true; stopped=true; finish(false); }
+  };
+  stt.active = api;
+  (async()=>{
+    const ok = await nativePerm(P); if(ended) return; if(!ok) return fail('not-allowed');
+    try{ const a=await P.available(); if(!a.available) return fail('no-service'); }catch(e){}
+    try{ hook = await P.addListener('partialResults', ev=>{ const m=ev && ev.matches && ev.matches[0]; if(m){ seg=m; lastEvt=Date.now(); emit(); } }); }catch(e){}
+    if(stopped) return finish(false);
+    begin();
+  })();
+  return api;
+}
 stt.start = (o={}) => {
+  const P = NATIVE(); if(P){ if(stt.active) try{ stt.active.abort(); }catch(e){} return startNative(P,o); }
   const r = new stt.Ctor(); let finalText='', errored=false;
   r.lang = o.lang||'en-US'; r.interimResults = true; r.continuous = !!o.continuous; r.maxAlternatives = 1;
   r.onresult = e => { let interim=''; for(let i=e.resultIndex;i<e.results.length;i++){ const res=e.results[i]; if(res.isFinal) finalText += res[0].transcript+' '; else interim += res[0].transcript; } o.onInterim && o.onInterim((finalText+interim).trim()); };
-  r.onerror = e => { errored=true; if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture') stt.blocked=true; o.onError && o.onError(e.error); };
-  r.onend = () => o.onEnd && o.onEnd(finalText.trim(), errored);
+  r.onerror = e => { errored=true; if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture') stt.blocked=true; o.onError && o.onError(e.error==='not-allowed'||e.error==='service-not-allowed' ? 'not-allowed' : e.error==='no-speech' ? 'no-speech' : e.error==='network' ? 'network' : e.error==='audio-capture' ? 'audio' : e.error); };
+  r.onend = () => { if(stt.active===api) stt.active=null; o.onEnd && o.onEnd(finalText.trim(), errored); };
+  const api = { stop(){ try{r.stop();}catch(e){} }, abort(){ try{r.abort();}catch(e){} } };
+  stt.active = api;
   try{ r.start(); }catch(e){ stt.blocked=true; o.onError && o.onError('start-failed'); }
-  return { stop(){ try{r.stop();}catch(e){} }, abort(){ try{r.abort();}catch(e){} } };
+  return api;
+};
+// ask for the microphone before any count-in (native only; the browser asks by itself)
+stt.ensure = async () => { const P=NATIVE(); if(!P) return true; return nativePerm(P); };
+stt.abortAll = () => { try{ if(stt.active) stt.active.abort(); }catch(e){} stt.active=null; };
+// diagnostics (used by the settings screen)
+stt.diag = async () => {
+  const out={ native:stt.native(), web:!!stt.Ctor };
+  const P=NATIVE();
+  if(P){ try{ out.available=(await P.available()).available; }catch(e){ out.available=false; } try{ out.perm=(await P.checkPermissions()).speechRecognition; }catch(e){ out.perm='?'; } }
+  return out;
 };
 
 /* ---------- AI (sample capability, optional) ---------- */
@@ -282,7 +415,10 @@ T.touchStreak = () => {
   s.last=t; s.best=Math.max(s.best,s.n);
   if(s.n>0 && s.n%7===0 && s.freeze<2) s.freeze++;
 };
-T.addXp = (n) => { T.S.xp += n; T.dayRec().xp += n; T.touchStreak(); T.save(); };
+T.addXp = (n) => { const l0=T.level(T.S.xp).n, g0=T.dayRec().xp>=T.goalXp(); T.S.xp += n; T.dayRec().xp += n; T.touchStreak(); T.save();
+  const l1=T.level(T.S.xp).n;
+  if(l1>l0) setTimeout(()=>{ T.sfx('star'); T.confetti(40); T.toast('🎉 ارتقيت إلى المستوى '+l1+': '+T.levelName(l1),3200); },900);
+  else if(!g0 && T.dayRec().xp>=T.goalXp()) setTimeout(()=>{ T.sfx('streak'); T.toast('🔥 حققت هدف اليوم!',2800); },900); };
 T.addActivity = (sec, items=0) => { const d=T.dayRec(); d.min += sec/60; d.items += items; T.save(); };
 T.dailyState = () => { const t=T.today(); if(T.S.daily.date!==t) T.S.daily={date:t,review:false,learn:false,talk:false}; return T.S.daily; };
 
@@ -332,7 +468,7 @@ T.leave = null;
 T.go = (name, params={}) => {
   if(T.leave){ const f=T.leave; T.leave=null; try{ f(); }catch(e){} }
   T.cur = {name, params};
-  tts.stop();
+  tts.stop(); stt.abortAll();
   const fn = T.routes[name]; if(!fn){ name='home'; T.cur={name,params:{}}; }
   (T.routes[name])(params);
   if(TABS.includes(name)){ hashLock=true; try{ history.replaceState(null,'','#'+name); }catch(e){ try{ location.hash=name; }catch(_){} } setTimeout(()=>hashLock=false,0); }
