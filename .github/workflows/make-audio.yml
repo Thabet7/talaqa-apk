@@ -1,0 +1,33 @@
+name: Make voice clips
+on:
+  workflow_dispatch:
+  push:
+    paths: ['audio/corpus.json', 'tools/make_audio.py', '.github/workflows/make-audio.yml']
+permissions:
+  contents: write
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install the voice engine and models
+        run: |
+          pip install kokoro-onnx soundfile numpy
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p models
+          curl -fsSL -o models/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -fsSL -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -la models
+      - name: Render the clips
+        run: python tools/make_audio.py audio/corpus.json models audio-out
+      - name: Publish the clips to the audio branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/pub && mkdir /tmp/pub && cp -r audio-out/. /tmp/pub/ && cd /tmp/pub
+          git init -q -b audio && git config user.name github-actions && git config user.email actions@github.com
+          git add -A && git commit -q -m "voice clips from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" audio
