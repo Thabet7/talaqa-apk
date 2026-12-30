@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,6 +53,18 @@ jobs:
           path: dist/talaqa-debug.apk
           if-no-files-found: error
 
+      - name: Publish the APK to a release and to the apk branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" dist/talaqa-debug.apk \
+            --repo "$GITHUB_REPOSITORY" --title "Talaqa build ${{ github.run_number }}" \
+            --notes "Debug APK built from commit ${GITHUB_SHA::7}." --latest
+          rm -rf /tmp/pub && mkdir /tmp/pub && cp dist/talaqa-debug.apk /tmp/pub/ && cd /tmp/pub
+          git init -q -b apk && git config user.name github-actions && git config user.email actions@github.com
+          git add . && git commit -q -m "APK from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+
   smoke-test:
     needs: build
     runs-on: ubuntu-latest
@@ -82,3 +97,13 @@ jobs:
         with:
           name: smoke-test
           path: smoke/
+
+      - name: Publish smoke-test screenshots and logs to the smoke branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/pub && mkdir /tmp/pub && cp -r smoke/. /tmp/pub/ 2>/dev/null || true && cd /tmp/pub
+          git init -q -b smoke && git config user.name github-actions && git config user.email actions@github.com
+          git add -A && git commit -q -m "smoke test ${GITHUB_SHA::7}" --allow-empty
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" smoke
