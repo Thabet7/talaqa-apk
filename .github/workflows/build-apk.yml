@@ -20,12 +20,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install SDK platform and build tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" || sdkmanager --list | head -60
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list | grep -E "platforms;|build-tools;" | head -40
 
       - name: Install dependencies and copy the web app into the Android project
         run: |
