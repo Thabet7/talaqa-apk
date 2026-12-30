@@ -1,0 +1,9 @@
+{
+  "appId": "app.talaqa.english",
+  "appName": "طلاقة",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#EFF2F0"
+  }
+}

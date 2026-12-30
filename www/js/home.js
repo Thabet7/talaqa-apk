@@ -1,0 +1,144 @@
+/* Welcome (onboarding), home (daily plan), and "me" (progress, settings, backup) */
+(function(){
+const {h,E,rich} = T;
+const GOALS = [
+  {id:'talk',ic:'💬',ar:'أتحدث بثقة في حياتي اليومية'},
+  {id:'exam',ic:'🎓',ar:'أستعد لـ IELTS أو TOEFL'},
+  {id:'study',ic:'🏛️',ar:'أدرس أو أعمل بالإنجليزية'},
+  {id:'travel',ic:'✈️',ar:'أسافر وأتعامل مع الناس'}];
+const MINS = [5,10,15,20];
+
+/* a segmented control that updates in place (no re-render, no scroll jump) */
+function seg(options, get, set){
+  const wrap = h('div',{class:'seg',role:'group'});
+  const paint = () => wrap.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed', String(options[i][0]===get())));
+  options.forEach(([v,l])=>wrap.append(h('button',{type:'button',onclick:()=>{ set(v); paint(); }}, l)));
+  paint(); return wrap;
+}
+function sw(label, sub, get, set){
+  const inp = h('input',{type:'checkbox',checked:!!get(),onchange:e=>set(e.target.checked),'aria-label':label});
+  return h('label',{class:'switch'}, h('div',null,h('div',{class:'b'},label),sub?h('div',{class:'xs muted'},sub):null), inp);
+}
+const pref = (k,v) => { T.S.set[k]=v; T.applyPrefs(); T.save(); };
+
+/* ---------- welcome ---------- */
+let W = null;
+T.routes.welcome = () => {
+  if(!W) W = {step:0, name:T.S.profile.name||'', goal:T.S.profile.goal||'talk', mins:T.S.profile.mins||10};
+  const save = () => { Object.assign(T.S.profile,{name:W.name.trim(),goal:W.goal,mins:W.mins}); T.save(); };
+  const dots = h('div',{class:'dots',style:{margin:'4px 0 8px'}}, [0,1,2,3].map(i=>h('i',{class:i<W.step?'on':i===W.step?'cur':''})));
+  const go = n => { W.step=n; T.go('welcome'); };
+  let body;
+  if(W.step===0){
+    const pt = (ic,t,s)=>h('div',{class:'row',style:{alignItems:'flex-start'}}, h('div',{style:{fontSize:'1.6rem'}},ic), h('div',null,h('div',{class:'b'},t),h('div',{class:'sm muted'},s)));
+    body = [ h('div',{class:'center',style:{marginTop:'12px'}}, h('div',{class:'logo-lg'},T.logo()), h('h1',{class:'mt16'},'طلاقة'), h('p',{class:'lg muted mt8'},'تكلّم الإنجليزية أسرع، بخطوات قصيرة تناسب تركيزك.')),
+      h('div',{class:'ablaq'}),
+      h('div',{class:'col gap16'},
+        pt('⏱️','سبرينتات من 3 دقائق','كل درس قصير ومحدد، ويُنهى بمكافأة. مناسب لمن يتشتت بسهولة.'),
+        pt('🗣️','المحادثة أولاً','تتعلم عبارات حقيقية من مواقف حياتية، وتنطقها بصوتك من أول يوم.'),
+        pt('🔁','لا أقفال ولا ضغط','لو غبت يوماً لا تنهار سلسلتك: عندك «يوم راحة» مجاني.'),
+        pt('🎓','طريق إلى IELTS وTOEFL','اختبار مستوى تكيّفي على معيار CEFR، وقسم أكاديمي يحضّرك للجامعة.')),
+      h('button',{class:'btn primary block',onclick:()=>go(1)},'هيا نبدأ') ];
+  } else if(W.step===1){
+    const name = h('input',{class:'field',type:'text',value:W.name,placeholder:'اسمك (اختياري)',maxlength:'24',autocomplete:'off',oninput:e=>{ W.name=e.target.value; }});
+    const cards = h('div',{class:'col gap8'}, GOALS.map(g=>h('button',{class:'opt',type:'button',onclick:e=>{ W.goal=g.id; cards.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); e.currentTarget.classList.add('sel'); }}, h('span',{style:{fontSize:'1.5rem'}},g.ic), h('span',{class:'grow'},g.ar))));
+    [...cards.children].forEach((b,i)=>{ if(GOALS[i].id===W.goal) b.classList.add('sel'); });
+    body = [ h('div',null,h('h1',null,'كيف نناديك؟'),h('p',{class:'muted mt8'},'نستخدم الاسم للتحية فقط. يبقى على جهازك.')), name,
+      h('h2',{class:'mt16'},'ما هدفك الأول؟'), cards,
+      h('button',{class:'btn primary block',onclick:()=>{ save(); go(2); }},'التالي') ];
+  } else if(W.step===2){
+    const desc = h('div',{class:'note'});
+    const upd = () => { desc.textContent = W.mins<=5?'ممتاز للبداية. 5 دقائق كل يوم تغلب ساعة في الأسبوع.' : W.mins<=10?'خيار متوازن. سبرينت أو سبرينتان ومراجعة.' : W.mins<=15?'جيد لمن يريد تقدّماً أسرع.' : 'طموح! تذكّر أن تأخذ استراحات قصيرة.'; };
+    body = [ h('div',null,h('h1',null,'كم دقيقة يومياً؟'),h('p',{class:'muted mt8'},'اختر رقماً تقدر تلتزم به حتى في أسوأ أيامك. الأقل المنتظم أفضل من الأكثر المتقطع.')),
+      seg(MINS.map(m=>[m,m+' د']), ()=>W.mins, v=>{ W.mins=v; upd(); }), desc,
+      h('div',{class:'card soft col'},h('div',{class:'b'},'نصائح لتركيز أفضل'),h('ul',{class:'ul sm'},h('li',null,'التطبيق يعطيك استراحة قصيرة بعد كل سبرينت.'),h('li',null,'في «تقدّمي» يمكنك تفعيل «وضع التركيز» لإخفاء كل ما هو ثانوي.'),h('li',null,'إن تعبت اضغط «دقيقتان فقط» من الرئيسية.'))),
+      h('button',{class:'btn primary block',onclick:()=>{ save(); go(3); }},'التالي') ];
+    upd();
+  } else {
+    body = [ h('div',null,h('h1',null,'نعرف مستواك أولاً؟'),h('p',{class:'muted mt8'},'اختبار تكيّفي يحدد مستواك من A1 إلى C2، ويقدّر ما يقابله في IELTS وTOEFL، ثم يختار لك نقطة البداية المناسبة. لا تقلق من الأخطاء، فاختيار «لا أعرف» أفضل من التخمين.')),
+      h('button',{class:'btn primary block',onclick:()=>{ save(); T.S.onboarded=true; T.save(); W=null; T.go('placement'); }},'ابدأ اختبار المستوى'),
+      h('button',{class:'btn ghost block',onclick:()=>{ save(); T.S.onboarded=true; T.save(); W=null; T.go('learn'); }},'تخطَّ، وابدأ من الصفر') ];
+  }
+  T.mount(h('div',{class:'sess'}, h('div',{class:'wrap sess-body',style:{paddingTop:'20px'}}, dots, h('div',{class:'col gap16'},body),
+    W.step>0 ? h('button',{class:'btn ghost',style:{alignSelf:'flex-start'},onclick:()=>go(W.step-1)},T.icon('back','flip'),' رجوع') : null)));
+};
+
+/* ---------- home ---------- */
+const greet = () => { const hr=new Date().getHours(); return hr<5?'مساء النور':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير'; };
+function weekChart(){
+  const t=T.todayNum(); const names=['ح','ن','ث','ر','خ','ج','س'];
+  const days=[]; for(let k=6;k>=0;k--){ const ds=T.dayStr(t-k), rec=T.S.days[ds]; days.push({ds,xp:rec?rec.xp:0,min:rec?rec.min:0,d:new Date(ds+'T00:00:00').getDay(),today:k===0}); }
+  const mx=Math.max(T.goalXp(),...days.map(d=>d.xp));
+  return h('div',{class:'week',role:'img','aria-label':'نقاط آخر 7 أيام: '+days.map(d=>d.xp).join('، ')}, days.map(d=>h('div',{class:'d'+(d.today?' today':'')}, h('b',null,d.xp||''), h('i',{style:{height:Math.max(3,Math.round(92*d.xp/mx))+'%'}}), h('span',null,names[d.d]))));
+}
+T.routes.home = () => {
+  if(!T.S.onboarded && !T.S.placement) return T.go('welcome');
+  const p=T.S.profile, d=T.dailyState(), due=T.srs.count(), cur=T.learn.current(), nsp=T.learn.nextSprint(cur);
+  const rec=T.dayRec(), goal=T.goalXp(), pct=Math.round(100*T.clamp(rec.xp/goal,0,1));
+  const lv=T.level(T.S.xp), hasSrs=Object.keys(T.S.srs).length>0;
+  const steps=[];
+  if(due>0||d.review) steps.push({t:due>0?'راجع '+due+' بطاقة':'المراجعة اليوم', m:due>0?'حوالي '+Math.max(1,Math.round(due*.25))+' دقيقة':'أحسنت، لا شيء مستحق', done:d.review, fn:()=>due>0?T.review.start():T.go('review')});
+  steps.push({t:'سبرينت: '+cur.ar, m:'السبرينت '+(nsp+1)+' من 3 · حوالي 3 دقائق', done:d.learn, fn:()=>T.learn.run(cur,nsp)});
+  steps.push({t:'تحدّث 3 دقائق', m:T.ai.on()?'محادثة مع المعلّم الذكي':'ردود ونطق من مهامك', done:d.talk, fn:()=>T.ai.on()?T.go('talk'):T.talk.drill()});
+  const nextIdx=steps.findIndex(s=>!s.done), allDone=nextIdx<0;
+  const part=T.S.ptPartial&&T.S.ptPartial.part;
+  T.page('home', h('div',{class:'col gap16'},
+    h('div',{class:'hello'}, h('h1',null,greet()+(p.name?'، '+p.name:'')), h('div',{class:'muted'},'المستوى '+lv.n+' · '+T.levelName(lv.n))),
+    h('div',{class:'card col'},
+      h('div',{class:'row'}, h('div',{class:'ring',style:{'--p':pct}},h('span',null,pct+'%')),
+        h('div',{class:'grow'}, h('div',{class:'b'},rec.xp>=goal?'حققت هدف اليوم! '+rec.xp+' نقطة':'هدف اليوم: '+rec.xp+' من '+goal+' نقطة'), h('div',{class:'sm muted'},allDone?'أنجزت خطة اليوم. كل دقيقة إضافية مكسب.':'ابدأ بأصغر خطوة وسيتبعها الباقي.'))),
+      h('div',{class:'row sm'}, T.flame(), h('span',null,'سلسلة '+T.S.streak.n+' يوم'), h('span',{class:'muted'},'· أيام راحة مجانية: '+T.S.streak.freeze))),
+    (!T.S.placement||part) ? h('div',{class:'card goldsoft col'}, h('h3',null,part?'عندك اختبار غير مكتمل':'حدّد مستواك'), h('p',{class:'sm'},part?'تكمل من حيث وقفت.':'اختبار تكيّفي يحدد مستواك ويقدّر ما يقابله في IELTS وTOEFL.'), h('button',{class:'btn primary',onclick:()=>T.go('placement')},part?'أكمل الاختبار':'ابدأ الاختبار')) : null,
+    h('div',{class:'sectitle',style:{margin:'8px 0 0'}},h('h2',null,'خطة اليوم'),h('span',{class:'xs muted'},steps.filter(s=>s.done).length+' / '+steps.length)),
+    h('div',{class:'plan'}, steps.map((s,i)=>h('button',{class:'step'+(s.done?' done':(i===nextIdx?' next':'')),onclick:s.fn}, h('div',{class:'num'}, s.done?T.icon('check'):(i+1)), h('div',{class:'grow'},h('div',{class:'b'},s.t),h('div',{class:'meta'},s.m)), i===nextIdx?T.icon('arrow','flip'):null))),
+    allDone ? h('div',{class:'card goldsoft center'},'🎉 أنجزت اليوم. استمتع بالراحة، أو خذ جولة إضافية.') : null,
+    h('button',{class:'btn secondary block',onclick:()=>T.review.quick()}, T.icon('bolt'),' دقيقتان فقط'),
+    h('div',{class:'optional col gap16'},
+      h('div',{class:'sectitle',style:{margin:'12px 0 0'}},h('h2',null,'آخر 7 أيام')),
+      h('div',{class:'card'},weekChart()),
+      !hasSrs ? h('div',{class:'note'},'نصيحة: بعد إنهاء أول مهمتين تبدأ بطاقات المراجعة بالظهور هنا.') : null)));
+};
+
+/* ---------- me ---------- */
+T.routes.me = () => {
+  const S=T.S, lv=T.level(S.xp), plc=S.placement;
+  const totalMin=Math.round(T.sum(Object.values(S.days).map(x=>x.min||0)));
+  const doneM=T.data.missions.filter(m=>S.missions[m.id]&&S.missions[m.id].done.every(Boolean)).length;
+  const code=h('textarea',{class:'field en',dir:'ltr',readonly:true,style:{minHeight:'90px',fontSize:'.8rem'}}); const imp=h('textarea',{class:'field en',dir:'ltr',placeholder:'الصق رمز النسخة الاحتياطية هنا',style:{minHeight:'90px',fontSize:'.8rem'}});
+  const voices=T.tts.voices;
+  const stat=(b,s)=>h('div',{class:'stat'},h('b',null,b),h('span',null,s));
+  const grp=(title,...kids)=>h('div',{class:'card col'},h('h2',null,title),...kids);
+  const voiceSel = voices.length ? h('select',{class:'field',onchange:e=>{ pref('voice',e.target.value); }}, h('option',{value:''},'تلقائي'), voices.map(v=>h('option',{value:v.name,selected:S.set.voice===v.name},v.name+' ('+v.lang+')'))) : null;
+  T.page('me', h('div',{class:'col gap16'},
+    h('div',{class:'card brand col'}, h('div',{class:'row between'}, h('div',null,h('div',{class:'xs',style:{opacity:.85}},'مستواك في التطبيق'),h('div',{style:{fontSize:'2rem',fontWeight:700}},lv.n+' · '+T.levelName(lv.n))), h('div',{style:{width:'44px'},html:'<svg viewBox="0 0 24 24"><path fill="var(--gold)" d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L3 9.6l6.3-.8z"/></svg>'})),
+      T.progress(100*(S.xp-lv.from)/(lv.to-lv.from),'gold'), h('div',{class:'xs',style:{opacity:.9}},S.xp+' نقطة · '+(lv.to-S.xp)+' للمستوى التالي')),
+    h('div',{class:'stats'}, stat(S.streak.n,'سلسلة الأيام'),stat(S.streak.best,'أطول سلسلة'),stat(totalMin+' د','وقت التعلّم')),
+    h('div',{class:'stats'}, stat(doneM+'/'+T.data.missions.length,'مهام مكتملة'),stat(T.srs.mastered(),'عبارات متقنة'),stat(Object.keys(S.srs).length,'عبارات في المراجعة')),
+    h('div',{class:'card'},h('h3',{style:{marginBottom:'8px'}},'آخر 7 أيام'),weekChart()),
+    plc ? h('div',{class:'card col'}, h('div',{class:'row between'},h('h3',null,'نتيجة اختبار المستوى'),h('span',{class:'lvl'},plc.cefr)), h('div',{class:'sm muted'},'بتاريخ '+plc.date+(plc.quick?' (نسخة سريعة)':'')), h('div',{class:'row'},h('button',{class:'btn secondary grow',onclick:()=>T.go('ptresult')},'عرض النتيجة'),h('button',{class:'btn ghost grow',onclick:()=>T.go('placement')},'أعد الاختبار')))
+        : h('div',{class:'card goldsoft col'},h('b',null,'لم تجرِ اختبار المستوى بعد'),h('button',{class:'btn primary',onclick:()=>T.go('placement')},'ابدأ الاختبار')),
+    grp('تعلّمي',
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'الاسم'),h('input',{class:'field',type:'text',value:S.profile.name,maxlength:'24',placeholder:'اسمك',oninput:e=>{ S.profile.name=e.target.value.trim(); T.save(); }})),
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'الوقت اليومي'),seg(MINS.map(m=>[m,m+' د']),()=>S.profile.mins,v=>{ S.profile.mins=v; T.save(); })),
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'الترجمة العربية في الحوارات'),seg([['tap','عند الضغط'],['always','دائماً'],['never','أبداً']],()=>S.set.gloss,v=>pref('gloss',v)))),
+    grp('الصوت',
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'سرعة النطق'),seg([[.75,'بطيئة'],[.92,'عادية'],[1.1,'سريعة']],()=>S.set.rate,v=>pref('rate',v))),
+      voiceSel ? h('div',{class:'col gap8'},h('label',{class:'b sm'},'الصوت'),voiceSel) : h('div',{class:'xs muted'},'لا توجد أصوات إنجليزية مثبّتة على هذا الجهاز.'),
+      h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! I am ready to practice English with you.')},T.icon('speaker'),' جرّب الصوت'),
+      sw('المؤثرات الصوتية','نغمات قصيرة عند الصح والخطأ',()=>S.set.sfx,v=>pref('sfx',v))),
+    grp('الراحة والتركيز',
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'المظهر'),seg([['auto','تلقائي'],['light','فاتح'],['dark','داكن']],()=>S.set.theme,v=>pref('theme',v))),
+      h('div',{class:'col gap8'},h('label',{class:'b sm'},'حجم الخط'),seg([[.9,'صغير'],[1,'عادي'],[1.15,'كبير'],[1.3,'أكبر']],()=>S.set.fs,v=>pref('fs',v))),
+      sw('وضع التركيز','يخفي العناصر الثانوية في الشاشة الرئيسية',()=>S.set.focus,v=>pref('focus',v)),
+      sw('تقليل الحركة','يوقف الرسوم والتأثيرات المتحركة',()=>S.set.motion==='off',v=>pref('motion',v?'off':'auto')),
+      sw('مؤقت الجلسة','يظهر الوقت المنقضي أثناء التمارين',()=>S.set.timer,v=>pref('timer',v))),
+    grp('نسخة احتياطية',
+      h('p',{class:'sm muted'},'بياناتك محفوظة على هذا الجهاز. انسخ الرمز لتنقلها إلى جهاز آخر أو لتحفظها.'),
+      h('button',{class:'btn secondary',onclick:()=>{ code.value=T.exportCode(); code.select(); try{ navigator.clipboard.writeText(code.value).then(()=>T.toast('نُسخ الرمز'),()=>T.toast('حدّد الرمز وانسخه يدوياً')); }catch(e){ T.toast('حدّد الرمز وانسخه يدوياً'); } }},'إنشاء رمز النسخة الاحتياطية'), code,
+      imp, h('button',{class:'btn secondary',onclick:async()=>{ if(!imp.value.trim()) return; if(!await T.confirm('سيستبدل هذا الرمز بياناتك الحالية. تتابع؟','استعادة','danger')) return; if(T.importCode(imp.value)){ T.applyPrefs(); T.toast('تمت الاستعادة'); T.go('home'); } else T.toast('الرمز غير صالح'); }},'استعادة من رمز')),
+    grp('عن التطبيق',
+      h('p',{class:'sm'},'«طلاقة» يعتمد منهج «تكلّم أولاً»: مواقف حقيقية، جلسات من 3 دقائق، تكرار متباعد، ونطق بصوتك. بنك الأسئلة والمواد كتبت خصيصاً للتطبيق.'),
+      h('p',{class:'sm muted'},'نتائج المستوى وما يقابلها في IELTS وTOEFL تقديرات تعليمية مبنية على إطار CEFR وجداول ETS المنشورة، وليست علامات رسمية. التطبيق مستقل وغير تابع لـ ETS أو IELTS أو أي جامعة.')),
+    h('button',{class:'btn danger block',onclick:async()=>{ if(await T.confirm('سيُحذف كل تقدّمك من هذا الجهاز ولا يمكن التراجع. تأكيد؟','احذف كل شيء','danger')){ T.reset(); T.applyPrefs(); T.toast('تم الحذف'); T.go('welcome'); } }},'حذف كل بياناتي')));
+};
+})();
