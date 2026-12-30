@@ -100,6 +100,35 @@ T.routes.home = () => {
       !hasSrs ? h('div',{class:'note'},'نصيحة: بعد إنهاء أول مهمتين تبدأ بطاقات المراجعة بالظهور هنا.') : null)));
 };
 
+/* ---------- AI tutor setup (free Gemini key) ---------- */
+T.routes.aisetup = () => {
+  const hosted = T.ai.provider==='claude';
+  const input = h('input',{class:'field',dir:'ltr',type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'AIza…',value:T.ai.provider==='gemini'?T.ai.key():''});
+  const out = h('div',{class:'hint',style:{display:'none'}});
+  const say = (txt, bad) => { out.style.display='block'; out.style.color=bad?'var(--bad)':'var(--good)'; out.textContent=txt; };
+  const save = h('button',{class:'btn primary block',onclick:async()=>{
+    const k=input.value.trim(); if(!/^AIza[\w-]{20,}$/.test(k)){ say('المفتاح يبدأ عادة بـ AIza ويكون طويلاً. انسخه كاملاً من Google AI Studio.',true); return; }
+    save.disabled=true; save.textContent='جارٍ الاختبار…'; T.ai.setKey(k); await T.ai.init();
+    try{ const r=await T.ai.test(); if(r.ok){ say('يعمل! النموذج المستخدم: '+r.model,false); T.sfx('done'); T.confetti(30); } else say('وصل الرد لكنه غير متوقع. جرّب مرة ثانية.',true); }
+    catch(e){ say(T.ai.err(e)+(e&&e.status?' (رمز '+e.status+')':''),true); T.sfx('no'); if(e&&e.code==='bad_key'){ T.ai.setKey(''); await T.ai.init(); } }
+    save.disabled=false; save.textContent='احفظ واختبر';
+  }},'احفظ واختبر');
+  const open = () => { const url='https://aistudio.google.com/apikey'; const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser; try{ if(B) B.open({url}); else window.open(url,'_blank'); }catch(e){} };
+  T.page('me', h('div',{class:'col gap16'},
+    h('div',{class:'row'},h('button',{class:'iconbtn','aria-label':'رجوع',onclick:()=>T.go(T.cur.params&&T.cur.params.from||'me')},T.icon('back')),h('h2',null,'المعلّم الذكي (مجاني)')),
+    hosted ? h('div',{class:'card goldsoft'},'المعلّم الذكي مفعّل تلقائياً هنا عبر Claude، ولا تحتاج مفتاحاً.') : [
+    h('div',{class:'card col'},
+      h('div',{class:'b'},T.ai.on()?'✅ المعلّم الذكي مفعّل'+(T.ai.model()?' · '+T.ai.model():''):'يعمل بمفتاح مجاني من Google. خطوات لمرة واحدة:'),
+      h('ol',{class:'sm col',style:{paddingInlineStart:'20px',gap:'6px',margin:0}},
+        h('li',null,'اضغط «افتح Google AI Studio» وسجّل الدخول بحساب Google.'),
+        h('li',null,'اختر Create API key ثم انسخ المفتاح.'),
+        h('li',null,'ارجع هنا والصقه في الخانة ثم «احفظ واختبر».')),
+      h('button',{class:'btn secondary block',onclick:open},'افتح Google AI Studio'),
+      input, save, out,
+      T.ai.on() ? h('button',{class:'btn ghost',onclick:async()=>{ T.ai.setKey(''); await T.ai.init(); T.refresh(); }},'احذف المفتاح من هذا الجهاز') : null),
+    h('div',{class:'note'},'خصوصية: المفتاح يُحفظ على جهازك فقط ولا يدخل في النسخة الاحتياطية. نصوصك التي ترسلها للمعلّم تذهب إلى Google لمعالجتها، والاستخدام المجاني قد يستخدمه Google لتحسين منتجاته، فلا تكتب معلومات شخصية حساسة. الحد المجاني محدود يومياً وفي الدقيقة، وإن انتهى ينتظر التطبيق حتى يتجدد.')]));
+};
+
 /* ---------- audio diagnostics ---------- */
 T.routes.diag = () => {
   const rows=h('div',{class:'col'}), out=h('div',{class:'card flat en',dir:'ltr',style:{minHeight:'64px'}},h('span',{class:'muted'},'…'));
@@ -158,6 +187,7 @@ T.routes.me = () => {
       sw('المؤثرات الصوتية','نغمات حماسية عند الصح والخطأ والإنجاز',()=>S.set.sfx,v=>{ pref('sfx',v); if(v) T.sfx('done'); }),
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'مستوى المؤثرات'),h('input',{class:'vol',type:'range',min:'0.2',max:'1',step:'0.05',value:String(typeof S.set.vol==='number'?S.set.vol:.8),'aria-label':'مستوى المؤثرات',oninput:e=>{ S.set.vol=+e.target.value; T.save(); },onchange:()=>T.sfx('ok')})),
       sw('الاهتزاز','اهتزاز خفيف مع الإجابات والإنجازات',()=>S.set.vib!==false,v=>{ pref('vib',v); if(v) T.haptic('done'); }),
+      h('button',{class:'btn secondary',onclick:()=>T.go('aisetup')},T.ai.on()?'✨ المعلّم الذكي: مفعّل':'✨ فعّل المعلّم الذكي (مجاني)'),
       h('button',{class:'btn secondary',onclick:()=>T.go('diag')},T.icon('mic'),' تشخيص الميكروفون والصوت')),
     grp('الراحة والتركيز',
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'المظهر'),seg([['auto','تلقائي'],['light','فاتح'],['dark','داكن']],()=>S.set.theme,v=>pref('theme',v))),

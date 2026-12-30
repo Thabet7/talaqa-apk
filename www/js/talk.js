@@ -64,8 +64,9 @@ T.routes.talk = (params={}) => {
     h('button',{class:'btn ghost sm',style:{alignSelf:'flex-start'},onclick:()=>T.go('home')}, T.icon('back','flip'),' الرئيسية'),
     h('div',null, h('h1',null,'تحدّث مع المعلّم'), h('p',{class:'muted'},'محادثة حقيقية مفتوحة مع «سام». يصحّح لك بلطف ويقترح عليك ردوداً. اكتب أو تحدّث.')),
     T.ai.on() ? scen : [
-      h('div',{class:'card goldsoft col'}, h('b',null,T.ai.state==='pending'?'جاري تجهيز المعلّم الذكي…':'المعلّم الذكي غير متاح في هذه النسخة'), h('p',{class:'sm'},'المحادثة الحرة تعمل داخل نسخة Claude من التطبيق. هنا نوفّر لك بديلاً تدريبياً من مهام المحادثة.')),
-      h('button',{class:'btn primary block',onclick:()=>T.talk.drill()},'تدريب محادثة جاهز (5 دقائق)')]));
+      h('div',{class:'card goldsoft col'}, h('b',null,T.ai.state==='pending'?'جاري تجهيز المعلّم الذكي…':'فعّل المعلّم الذكي مجاناً'), h('p',{class:'sm'},'المحادثة الحرة مع «سام» وتصحيح الكتابة والتحدث بالذكاء الاصطناعي تحتاج مفتاحاً مجانياً من Google. التفعيل يستغرق دقيقتين مرة واحدة.')),
+      h('button',{class:'btn primary block',onclick:()=>T.go('aisetup')},'فعّل المعلّم الذكي (مجاني)'),
+      h('button',{class:'btn secondary block',onclick:()=>T.talk.drill()},'تدريب محادثة جاهز بدون ذكاء اصطناعي (5 دقائق)')]));
   if(T.ai.state==='pending'){ const f=()=>{ document.removeEventListener('ai-state',f); if(T.cur.name==='talk') T.refresh(); }; document.addEventListener('ai-state',f); }
 };
 T.talk = {};

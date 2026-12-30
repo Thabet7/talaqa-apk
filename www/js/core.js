@@ -372,23 +372,74 @@ stt.diag = async () => {
   return out;
 };
 
-/* ---------- AI (sample capability, optional) ---------- */
-const ai = T.ai = { s:null, state:'pending' };
+/* ---------- AI: Claude "sample" when hosted in Claude, otherwise the learner's own free Gemini key ---------- */
+const ai = T.ai = { s:null, state:'pending', provider:'' };
+const KEYSTORE='talaqa.aikey', MODELSTORE='talaqa.aimodel';       // kept outside the saved progress so backups never contain the key
+ai.key = () => { try{ return (localStorage.getItem(KEYSTORE)||'').trim(); }catch(e){ return ''; } };
+ai.setKey = k => { try{ if(k) localStorage.setItem(KEYSTORE,k.trim()); else localStorage.removeItem(KEYSTORE); localStorage.removeItem(MODELSTORE); }catch(e){} };
+ai.model = () => { try{ return localStorage.getItem(MODELSTORE)||''; }catch(e){ return ''; } };
 ai.init = async () => {
-  try{ if(!window.claude||!claude.use){ ai.state='none'; return; } const s = await claude.use('sample'); ai.s = s||null; ai.state = s?'ready':'none'; }catch(e){ ai.state='none'; }
+  ai.s=null; ai.provider='';
+  try{ if(window.claude&&claude.use){ const s = await claude.use('sample'); if(s){ ai.s=s; ai.provider='claude'; } } }catch(e){}
+  if(!ai.s && ai.key()){ ai.s={gemini:true}; ai.provider='gemini'; }
+  ai.state = ai.s ? 'ready' : 'none';
   document.dispatchEvent(new Event('ai-state'));
 };
 ai.on = () => !!ai.s;
 ai.err = e => {
   const c = e && e.code;
-  if(c==='rate_limited') return 'وصلت للحد المؤقت للاستخدام. جرّب بعد دقائق.';
+  if(c==='rate_limited') return 'وصلت للحد المجاني المؤقت. جرّب بعد دقيقة (الحصة اليومية تتجدد كل يوم).';
   if(c==='not_granted') return 'لم تُمنح صلاحية المعلّم الذكي لهذه الصفحة.';
+  if(c==='bad_key') return 'مفتاح الذكاء الاصطناعي غير صالح أو غير مفعّل. راجع «المعلّم الذكي» في تقدّمي.';
+  if(c==='offline') return 'لا يوجد اتصال بالإنترنت. المعلّم الذكي يحتاج إنترنت.';
   if(c==='unavailable') return 'المعلّم الذكي غير متاح هنا.';
   return 'تعذّر الاتصال بالمعلّم الذكي الآن. جرّب مرة ثانية.';
 };
 function parseJSONLoose(t){ const m = String(t).match(/\{[\s\S]*\}|\[[\s\S]*\]/); if(!m) throw new Error('no json'); return JSON.parse(m[0]); }
+// --- Gemini (Google AI Studio free tier) ---
+const GEMINI='https://generativelanguage.googleapis.com/v1beta/';
+async function gHttp(method, path, body){
+  const url=GEMINI+path, headers={'content-type':'application/json','x-goog-api-key':ai.key()};
+  const C=window.Capacitor, N=C&&C.Plugins&&C.Plugins.CapacitorHttp;
+  try{
+    if(N && (!C.isNativePlatform || C.isNativePlatform())){
+      const r = await N.request({url, method, headers, data:body, responseType:'json', connectTimeout:20000, readTimeout:45000});
+      return { status:r.status, data: typeof r.data==='string' ? (()=>{ try{ return JSON.parse(r.data); }catch(e){ return null; } })() : r.data };
+    }
+    const r = await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined}); let d=null; try{ d=await r.json(); }catch(e){}
+    return { status:r.status, data:d };
+  }catch(e){ throw {code: navigator.onLine===false ? 'offline' : 'network'}; }
+}
+const gErr = r => ({ code: r.status===429 ? 'rate_limited' : (r.status===400||r.status===401||r.status===403) ? 'bad_key' : r.status===404 ? 'model' : 'unavailable', status:r.status, msg:(r.data&&r.data.error&&r.data.error.message)||'' });
+// newest stable Flash-Lite (largest free quota), else newest Flash; model names change over time so we ask the API what this key can use
+async function gPick(force){
+  let m = !force && ai.model(); if(m) return m;
+  const r = await gHttp('GET','models?pageSize=200'); if(r.status!==200) throw gErr(r);
+  const names=((r.data&&r.data.models)||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>String(x.name).replace('models/',''));
+  const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]), stable=names.filter(n=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
+  const lite=stable.filter(n=>/lite$/.test(n)).sort((a,b)=>ver(b)-ver(a)), full=stable.filter(n=>!/lite$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+  m = lite[0]||full[0]||names.find(n=>/flash/.test(n)&&!/(image|tts|live|audio|embed|thinking|exp|preview)/.test(n))||'';
+  if(!m) throw {code:'unavailable'}; try{ localStorage.setItem(MODELSTORE,m); }catch(e){} return m;
+}
+let gLast=0;
+async function gCall(prompt){
+  const wait=1300-(Date.now()-gLast); if(wait>0) await T.wait(wait); gLast=Date.now();
+  let model=await gPick(false);
+  const body={ contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{ temperature:.5, responseMimeType:'application/json' } };
+  let r=await gHttp('POST','models/'+model+':generateContent',body);
+  if(r.status===404){ model=await gPick(true); r=await gHttp('POST','models/'+model+':generateContent',body); }
+  if(r.status!==200) throw gErr(r);
+  const parts=((((r.data||{}).candidates||[])[0]||{}).content||{}).parts||[]; const text=parts.map(p=>p.text||'').join('');
+  if(!text) throw {code:'unavailable'}; return text;
+}
+ai.test = async () => { await gPick(true); const r = await ai.json('Reply only with this JSON: {"ok":true}'); return { ok: !!(r&&r.ok), model: ai.model() }; };
 ai.json = async (input, o={}) => {
   if(!ai.s) throw {code:'unavailable'};
+  if(ai.provider==='gemini'){
+    const p=String(input);
+    try{ return parseJSONLoose(await gCall(p)); }
+    catch(e){ if(e && e.code) throw e; return parseJSONLoose(await gCall(p+'\n\nReturn ONLY one valid JSON value, no extra text.')); }
+  }
   const opts = Object.assign({cache:false, modelTier:'default'}, o);
   try{ return await ai.s.json(input, opts); }
   catch(e){ if(e && (e.code==='rate_limited'||e.code==='not_granted')) throw e; const r = await ai.s(input, opts); return parseJSONLoose(r.text); }
