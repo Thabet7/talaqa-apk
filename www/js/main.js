@@ -15,7 +15,7 @@ try{
   if(App && App.addListener){
     App.addListener('backButton', async () => {
       const m = document.querySelector('.scrim'); if(m){ m.click(); return; }
-      if(T.cur.name==='home'){ App.exitApp(); return; }
+      if(T.cur.name==='home'||T.cur.name==='welcome'){ App.exitApp(); return; }
       if(T.leave){ if(await T.confirm('تخرج من هذه الشاشة؟','اخرج','danger')) T.go('home'); return; }
       T.go('home');
     });
