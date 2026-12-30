@@ -256,3 +256,10 @@ select.field{appearance:auto}
 .diag-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .diag-row:last-child{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.countin.pop{animation:none}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:var(--r,14px);border:1px solid var(--line);background:var(--surface2);color:var(--muted);cursor:pointer;font:inherit;filter:grayscale(1);opacity:.6}
+.badge.on{filter:none;opacity:1;background:var(--surface);border-color:var(--gold);color:var(--ink);box-shadow:0 2px 0 rgba(200,140,0,.35)}
+.badge .bi{font-size:2rem;line-height:1}.badge .bn{font-size:.72rem;font-weight:700;text-align:center;line-height:1.25}
+.chest-shake{display:inline-block;animation:cshake .55s ease-in-out infinite}
+@keyframes cshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.06)}75%{transform:rotate(9deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.chest-shake{animation:none}}

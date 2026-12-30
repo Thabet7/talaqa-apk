@@ -78,11 +78,11 @@ T.talk.drill = () => {
   T.runSession({ steps, tag:'تدريب محادثة', onExit:()=>T.go('home'), onFinish:S=>{ T.addXp(20); T.dailyState().talk=true; T.save(); T.confetti(20); T.sfx('done'); T.go('home'); T.toast('أنهيت تدريب المحادثة. أحسنت!'); } });
 };
 function startChat(sc){
-  chat = { sc, msgs:[], turns:0, live:true, hints:[], speak:T.tts.supported() && !T.tts.broken };
+  chat = { sc, msgs:[], turns:0, live:true, hints:[], speak:T.tts.synthOk() };
   chatScreen(); aiTurn(null);
 }
 let listEl=null, inputEl=null, hintsEl=null, sendBtn=null, micBtn=null, busy=false;
-function addMsg(r, t){ chat.msgs.push({r,t}); const el=h('div',{class:'msg '+(r==='ai'?'ai':'me')+' en',dir:'ltr'}, h('span',null,t)); if(r==='ai'&&T.tts.supported()) el.append(h('button',{class:'iconbtn sm-ic',onclick:()=>T.tts.speak(t),'aria-label':'استمع'}, T.icon('speaker'))); listEl.append(el); el.scrollIntoView({block:'end',behavior:'smooth'}); return el; }
+function addMsg(r, t){ chat.msgs.push({r,t}); const el=h('div',{class:'msg '+(r==='ai'?'ai':'me')+' en',dir:'ltr'}, h('span',null,t)); if(r==='ai'&&T.tts.synthOk()) el.append(h('button',{class:'iconbtn sm-ic',onclick:()=>T.tts.speak(t),'aria-label':'استمع'}, T.icon('speaker'))); listEl.append(el); el.scrollIntoView({block:'end',behavior:'smooth'}); return el; }
 function setBusy(b){ busy=b; sendBtn.disabled=b; inputEl.disabled=b; }
 async function aiTurn(userText, myEl){
   setBusy(true); const wait=h('div',{class:'msg ai'}, h('span',{class:'spin'})); listEl.append(wait); wait.scrollIntoView({block:'end'});
@@ -108,7 +108,7 @@ function chatScreen(){
   sendBtn=h('button',{class:'iconbtn','aria-label':'إرسال',onclick:send}, T.icon('send','flip'));
   micBtn = T.stt.supported() ? h('button',{class:'iconbtn','aria-label':'تحدّث',onclick:()=>{ if(busy) return; micBtn.classList.add('rec'); T.sfx('rec'); const rec=T.stt.start({onInterim:t=>{ inputEl.value=t; }, onError:c=>T.toast(T.stt.errMsg(c),5000), onEnd:t=>{ micBtn.classList.remove('rec'); T.sfx('stop'); if(t){ inputEl.value=t; } }}); setTimeout(()=>{ try{rec.stop();}catch(e){} },12000); }}, T.icon('mic')) : null;
   const sw=h('input',{type:'checkbox',checked:chat.speak,onchange:e=>{ chat.speak=e.target.checked; }});
-  const top=h('div',{class:'sess-top'}, h('div',{class:'wrap'}, h('button',{class:'iconbtn','aria-label':'إنهاء',onclick:endChat}, T.icon('close')), h('div',{class:'grow'}, h('div',{class:'b'},chat.sc.ar), h('div',{class:'xs muted'},'مستواك المقدّر: '+myLevel())), T.tts.supported()? h('label',{class:'row xs'}, sw, 'صوت'):null));
+  const top=h('div',{class:'sess-top'}, h('div',{class:'wrap'}, h('button',{class:'iconbtn','aria-label':'إنهاء',onclick:endChat}, T.icon('close')), h('div',{class:'grow'}, h('div',{class:'b'},chat.sc.ar), h('div',{class:'xs muted'},'مستواك المقدّر: '+myLevel())), T.tts.synthOk()? h('label',{class:'row xs'}, sw, 'صوت'):null));
   T.mount(h('div',{class:'sess'}, top, h('div',{class:'wrap sess-body'}, listEl), h('div',{class:'sess-bar'}, h('div',{class:'wrap col gap8'}, hintsEl, h('div',{class:'row'}, micBtn, inputEl, sendBtn)))));
   chat.msgs.forEach(m=>{ const el=h('div',{class:'msg '+(m.r==='ai'?'ai':'me')+' en',dir:'ltr'},m.t); listEl.append(el); }); drawHints();
 }

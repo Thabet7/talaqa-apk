@@ -88,6 +88,7 @@ T.routes.home = () => {
       h('div',{class:'row'}, h('div',{class:'ring',style:{'--p':pct}},h('span',null,pct+'%')),
         h('div',{class:'grow'}, h('div',{class:'b'},rec.xp>=goal?'حققت هدف اليوم! '+rec.xp+' نقطة':'هدف اليوم: '+rec.xp+' من '+goal+' نقطة'), h('div',{class:'sm muted'},allDone?'أنجزت خطة اليوم. كل دقيقة إضافية مكسب.':'ابدأ بأصغر خطوة وسيتبعها الباقي.'))),
       h('div',{class:'row sm'}, T.flame(), h('span',null,'سلسلة '+T.S.streak.n+' يوم'), h('span',{class:'muted'},'· أيام راحة مجانية: '+T.S.streak.freeze))),
+    T.rewards.chestCard(),
     (!T.S.placement||part) ? h('div',{class:'card goldsoft col'}, h('h3',null,part?'عندك اختبار غير مكتمل':'حدّد مستواك'), h('p',{class:'sm'},part?'تكمل من حيث وقفت.':'اختبار تكيّفي يحدد مستواك ويقدّر ما يقابله في IELTS وTOEFL.'), h('button',{class:'btn primary',onclick:()=>T.go('placement')},part?'أكمل الاختبار':'ابدأ الاختبار')) : null,
     h('div',{class:'sectitle',style:{margin:'8px 0 0'}},h('h2',null,'خطة اليوم'),h('span',{class:'xs muted'},steps.filter(s=>s.done).length+' / '+steps.length)),
     h('div',{class:'plan'}, steps.map((s,i)=>h('button',{class:'step'+(s.done?' done':(i===nextIdx?' next':'')),onclick:s.fn}, h('div',{class:'num'}, s.done?T.icon('check'):(i+1)), h('div',{class:'grow'},h('div',{class:'b'},s.t),h('div',{class:'meta'},s.m)), i===nextIdx?T.icon('arrow','flip'):null))),
@@ -108,7 +109,8 @@ T.routes.diag = () => {
       row('نوع التعرّف على الصوت', d.native?'أندرويد (أصلي)':d.web?'المتصفح':'غير متوفر', d.native||d.web),
       d.native ? row('خدمة التعرّف على الجهاز', d.available?'متوفرة':'غير متوفرة', !!d.available) : null,
       d.native ? row('إذن الميكروفون', ({granted:'ممنوح','prompt':'لم يُطلب بعد','prompt-with-rationale':'لم يُطلب بعد',denied:'مرفوض'})[d.perm]||String(d.perm), d.perm==='granted') : null,
-      row('أصوات النطق الإنجليزية', vs?String(vs):'لا يوجد', !!vs),
+      row('تسجيلات الحوارات المدمجة', T.clips.set?String(T.clips.set.size)+' مقطع':'غير موجودة', !!T.clips.set),
+      row('أصوات النطق الإنجليزية في الجهاز', vs?String(vs):'لا يوجد', vs?true:null),
       row('المؤثرات الصوتية', T.S.set.sfx?'مفعّلة':'متوقفة', !!T.S.set.sfx)); };
   const testMic=h('button',{class:'btn primary block',onclick:()=>{
       if(!T.stt.supported()){ T.toast(T.stt.errMsg('no-service'),5000); return; }
@@ -140,6 +142,7 @@ T.routes.me = () => {
       T.progress(100*(S.xp-lv.from)/(lv.to-lv.from),'gold'), h('div',{class:'xs',style:{opacity:.9}},S.xp+' نقطة · '+(lv.to-S.xp)+' للمستوى التالي')),
     h('div',{class:'stats'}, stat(S.streak.n,'سلسلة الأيام'),stat(S.streak.best,'أطول سلسلة'),stat(totalMin+' د','وقت التعلّم')),
     h('div',{class:'stats'}, stat(doneM+'/'+T.data.missions.length,'مهام مكتملة'),stat(T.srs.mastered(),'عبارات متقنة'),stat(Object.keys(S.srs).length,'عبارات في المراجعة')),
+    T.rewards.shelf(),
     h('div',{class:'card'},h('h3',{style:{marginBottom:'8px'}},'آخر 7 أيام'),weekChart()),
     plc ? h('div',{class:'card col'}, h('div',{class:'row between'},h('h3',null,'نتيجة اختبار المستوى'),h('span',{class:'lvl'},plc.cefr)), h('div',{class:'sm muted'},'بتاريخ '+plc.date+(plc.quick?' (نسخة سريعة)':'')), h('div',{class:'row'},h('button',{class:'btn secondary grow',onclick:()=>T.go('ptresult')},'عرض النتيجة'),h('button',{class:'btn ghost grow',onclick:()=>T.go('placement')},'أعد الاختبار')))
         : h('div',{class:'card goldsoft col'},h('b',null,'لم تجرِ اختبار المستوى بعد'),h('button',{class:'btn primary',onclick:()=>T.go('placement')},'ابدأ الاختبار')),
@@ -149,7 +152,8 @@ T.routes.me = () => {
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'الترجمة العربية في الحوارات'),seg([['tap','عند الضغط'],['always','دائماً'],['never','أبداً']],()=>S.set.gloss,v=>pref('gloss',v)))),
     grp('الصوت',
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'سرعة النطق'),seg([[.75,'بطيئة'],[.92,'عادية'],[1.1,'سريعة']],()=>S.set.rate,v=>pref('rate',v))),
-      voiceSel ? h('div',{class:'col gap8'},h('label',{class:'b sm'},'الصوت'),voiceSel) : h('div',{class:'xs muted'},'لا توجد أصوات إنجليزية مثبّتة على هذا الجهاز.'),
+      T.clips.set ? h('div',{class:'xs muted'},'الحوارات والعبارات والاستماع تُشغَّل من تسجيلات صوتية مدمجة في التطبيق (امرأة ورجل)، فلا تحتاج أصواتاً مثبّتة على الهاتف.') : null,
+      voiceSel ? h('div',{class:'col gap8'},h('label',{class:'b sm'},'صوت الجهاز (للنصوص غير المسجّلة)'),voiceSel) : (T.clips.set ? null : h('div',{class:'xs muted'},'لا توجد أصوات إنجليزية مثبّتة على هذا الجهاز.')),
       h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! I am ready to practice English with you.')},T.icon('speaker'),' جرّب الصوت'),
       sw('المؤثرات الصوتية','نغمات حماسية عند الصح والخطأ والإنجاز',()=>S.set.sfx,v=>{ pref('sfx',v); if(v) T.sfx('done'); }),
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'مستوى المؤثرات'),h('input',{class:'vol',type:'range',min:'0.2',max:'1',step:'0.05',value:String(typeof S.set.vol==='number'?S.set.vol:.8),'aria-label':'مستوى المؤثرات',oninput:e=>{ S.set.vol=+e.target.value; T.save(); },onchange:()=>T.sfx('ok')})),

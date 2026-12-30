@@ -267,7 +267,7 @@ learn.run = (m, sp) => {
   T.runSession({ steps, tag:'سبرينت '+(sp+1)+'/3', exitMsg:'تخرج الآن؟ نقاطك تُحفظ، وتقدر تعيد هذا السبرينت لاحقاً.', onExit:()=>T.go('mission',{id:m.id}), onFinish:S=>learn.sprintDone(m,sp,S) });
 };
 learn.sprintDone = (m, sp, S) => {
-  const st=learn.state(m.id); const graded=S.first.ok+S.first.bad; const acc=graded?S.first.ok/graded:1;
+  const st=learn.state(m.id); const graded=S.first.ok+S.first.bad; const acc=graded?S.first.ok/graded:1; if(graded>=5 && acc===1){ T.S.flags=T.S.flags||{}; T.S.flags.perfect=true; }
   const was=st.done.every(Boolean); st.done[sp]=1; st.accs[sp]=acc; st.runs++;
   const vals=st.accs.filter((x,i)=>i>0&&st.done[i]); st.acc=vals.length?T.avg(vals):1;
   const all=st.done.every(Boolean); if(all) st.stars = st.acc>=.9?3:st.acc>=.75?2:1;

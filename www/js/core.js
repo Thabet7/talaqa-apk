@@ -70,7 +70,7 @@ const DEF = () => ({
   xp:0, streak:{ n:0, best:0, last:'', freeze:1 }, days:{},
   missions:{}, srs:{},
   academy:{ words:{}, reading:{}, listening:{}, writing:[], speaking:[], tasks:{} },
-  talk:{ sessions:0 },
+  talk:{ sessions:0 }, ach:{}, flags:{}, chest:{ date:'', opened:false, total:0 },
   set:{ gloss:'tap', rate:0.92, voice:'', motion:'auto', focus:false, theme:'auto', fs:1, sfx:true, timer:true },
   daily:{ date:'', review:false, learn:false, talk:false }
 });
@@ -192,7 +192,7 @@ const SFX = {
   streak:t=>{ [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>bell(t+i*.07,f,.28,.3)); bell(t+.5,1318.5,.7,.3); }
 };
 T.sfx = kind => {
-  if(kind==='ok'){ const now=Date.now(); T.combo = (now-lastOk<45000) ? T.combo+1 : 1; lastOk=now; } else if(kind==='no'){ T.combo=0; }
+  if(kind==='ok'){ const now=Date.now(); T.combo = (now-lastOk<45000) ? T.combo+1 : 1; lastOk=now; if(T.combo===10 && T.S.flags){ T.S.flags.combo10=true; T.save(); } } else if(kind==='no'){ T.combo=0; }
   T.haptic(kind);
   if(!T.S.set.sfx || !SFX[kind]) return;
   const a=audio(); if(!a) return;
@@ -219,11 +219,34 @@ T.countIn = (box, n=3) => new Promise(res=>{
   step(); box.cancel=()=>{ dead=true; res(false); };
 });
 
+/* ---------- pre-rendered voice clips (bundled mp3, made with neural voices) ---------- */
+const clips = T.clips = { set:null, cur:null, base:'audio/' };
+function cyrb53(str){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
+clips.id = (text, voice) => cyrb53(String(text).replace(/\s+/g,' ').trim()+'|'+(voice?1:0)).toString(36);
+clips.has = (text, voice) => !!(clips.set && clips.set.has(clips.id(text, voice)));
+clips.load = () => fetch(clips.base+'manifest.json').then(r=>r.ok?r.json():[]).then(a=>{ clips.set = a.length ? new Set(a) : null; }).catch(()=>{});
+clips.stop = () => { const c=clips.cur; clips.cur=null; if(c){ try{ c.a.pause(); }catch(e){} c.fin(false); } };
+clips.play = (text, voice, rate) => new Promise(res=>{
+  clips.stop();
+  let done=false; const a=new Audio(clips.base+clips.id(text,voice)+'.mp3'); a.preload='auto';
+  const fin = ok => { if(done) return; done=true; clearTimeout(to); if(clips.cur && clips.cur.a===a) clips.cur=null; res(ok); };
+  const to = setTimeout(()=>fin(false), 90000);
+  clips.cur = { a, fin };
+  try{ a.playbackRate = T.clamp((rate||T.S.set.rate||.92)/.92, .55, 1.3); a.preservesPitch=true; a.webkitPreservesPitch=true; a.volume=Math.min(1,.6+vol()*.4); }catch(e){}
+  a.onended = () => fin(true);
+  a.onerror = () => { clips.bad=(clips.bad||0)+1; fin(false); };
+  const p = a.play(); if(p && p.catch) p.catch(()=>fin(false));
+});
+
 /* ---------- text to speech ---------- */
-const tts = T.tts = { token:0, fails:0, broken:false, voices:[] };
-tts.supported = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+const tts = T.tts = { token:0, fails:0, _broken:false, voices:[],
+  get broken(){ return this._broken && !clips.set; }, set broken(v){ this._broken=v; } };
+const synthOK = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+tts.supported = () => !!clips.set || synthOK();
+tts.synthOk = () => synthOK() && !tts._broken;          // for text that has no recording (AI replies)
 function loadVoices(){ try{ tts.voices = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); }catch(e){} }
-if(tts.supported()){ loadVoices(); try{ speechSynthesis.addEventListener('voiceschanged', loadVoices); }catch(e){} }
+if(synthOK()){ loadVoices(); try{ speechSynthesis.addEventListener('voiceschanged', loadVoices); }catch(e){} }
 tts.pick = idx => {
   const vs = tts.voices; if(!vs.length) return null;
   if(T.S.set.voice){ const v = vs.find(v=>v.name===T.S.set.voice); if(v && !idx) return v; }
@@ -231,8 +254,13 @@ tts.pick = idx => {
   const pool = us.length ? us : (gb.length ? gb : vs);
   return pool[(idx||0) % pool.length];
 };
-tts.say = (text, o={}) => new Promise(res=>{
-  if(!tts.supported()||tts.broken) return res(false);
+tts.say = (text, o={}) => {
+  const cv = (o.clipVoice!=null ? o.clipVoice : o.voice)||0;
+  if(clips.has(text, cv)) return clips.play(text, cv, o.rate).then(ok=> ok ? true : synth(text,o));
+  return synth(text,o);
+};
+const synth = (text, o={}) => new Promise(res=>{
+  if(!synthOK()||tts._broken) return res(false);
   try{
     const u = new SpeechSynthesisUtterance(text); const v = tts.pick(o.voice||0);
     if(v){ u.voice=v; u.lang=v.lang; } else u.lang='en-US';
@@ -240,7 +268,7 @@ tts.say = (text, o={}) => new Promise(res=>{
     let done=false; const fin=ok=>{ if(done) return; done=true; clearTimeout(to); res(ok); };
     const to = setTimeout(()=>fin(true), Math.max(4000, text.length*130/ u.rate));
     u.onend=()=>{ tts.fails=0; fin(true); };
-    u.onerror=e=>{ if(e && (e.error==='canceled'||e.error==='interrupted')) return fin(false); if(++tts.fails>=2) tts.broken=true; fin(false); };
+    u.onerror=e=>{ if(e && (e.error==='canceled'||e.error==='interrupted')) return fin(false); if(++tts.fails>=2) tts._broken=true; fin(false); };
     speechSynthesis.speak(u);
   }catch(e){ res(false); }
 });
@@ -251,14 +279,15 @@ tts.script = async (lines, o={}) => {
   const two = tts.voices.length>1 && tts.pick(1)!==tts.pick(0);
   for(const ln of lines){
     if(my!==tts.token) return false;
-    const ok = await tts.say(ln.t, { rate:o.rate, voice: two ? (ln.sp||0) : 0, pitch: two ? 1 : (ln.sp ? 1.3 : .92) });
+    const ok = await tts.say(ln.t, { rate:o.rate, clipVoice: ln.sp||0, voice: two ? (ln.sp||0) : 0, pitch: two ? 1 : (ln.sp ? 1.3 : .92) });
     if(!ok && tts.broken) return false;
     if(o.onLine) o.onLine(ln);
-    await T.wait(250);
+    await T.wait(clips.set ? 380 : 250);
   }
   return my===tts.token;
 };
-tts.stop = () => { tts.token++; try{ speechSynthesis.cancel(); }catch(e){} };
+tts.stop = () => { tts.token++; clips.stop(); try{ speechSynthesis.cancel(); }catch(e){} };
+clips.load();
 
 /* ---------- speech recognition: browser API, or Android native recognizer (Capacitor plugin) ---------- */
 const stt = T.stt = { Ctor: window.SpeechRecognition||window.webkitSpeechRecognition, blocked:false, active:null };
@@ -418,7 +447,9 @@ T.touchStreak = () => {
 T.addXp = (n) => { const l0=T.level(T.S.xp).n, g0=T.dayRec().xp>=T.goalXp(); T.S.xp += n; T.dayRec().xp += n; T.touchStreak(); T.save();
   const l1=T.level(T.S.xp).n;
   if(l1>l0) setTimeout(()=>{ T.sfx('star'); T.confetti(40); T.toast('🎉 ارتقيت إلى المستوى '+l1+': '+T.levelName(l1),3200); },900);
-  else if(!g0 && T.dayRec().xp>=T.goalXp()) setTimeout(()=>{ T.sfx('streak'); T.toast('🔥 حققت هدف اليوم!',2800); },900); };
+  else if(!g0 && T.dayRec().xp>=T.goalXp()) setTimeout(()=>{ T.sfx('streak'); T.toast('🔥 حققت هدف اليوم! صندوقك جاهز في الرئيسية',3200); },900);
+  if(!g0 && T.dayRec().xp>=T.goalXp() && T.rewards) T.rewards.goalReached();
+  if(T.rewards) setTimeout(T.rewards.check,1200); };
 T.addActivity = (sec, items=0) => { const d=T.dayRec(); d.min += sec/60; d.items += items; T.save(); };
 T.dailyState = () => { const t=T.today(); if(T.S.daily.date!==t) T.S.daily={date:t,review:false,learn:false,talk:false}; return T.S.daily; };
 
