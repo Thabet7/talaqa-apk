@@ -5,5 +5,11 @@
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#EFF2F0"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_talaqa",
+      "iconColor": "#0B6E6E"
+    }
   }
 }

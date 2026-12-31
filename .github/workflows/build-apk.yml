@@ -47,6 +47,7 @@ jobs:
           unzip -l "$APK" | grep -E "assets/public/(index.html|js/main.js|css/app.css)" 
           AAPT2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1); "$AAPT2" dump permissions "$APK" | tee permissions.txt || true
           grep -q RECORD_AUDIO permissions.txt
+          grep -q POST_NOTIFICATIONS permissions.txt
           test "$(unzip -l "$APK" | grep -c assets/public/audio/)" -ge 400
           unzip -l "$APK" | grep -c "assets/public/audio/" 
           keytool -printcert -jarfile "$APK" | grep -E "SHA256|Owner" || true

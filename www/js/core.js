@@ -67,7 +67,7 @@ const DEF = () => ({
   v:1, updated:0, onboarded:false,
   profile:{ name:'', goal:'talk', mins:10, target:'ielts65', testDate:'' },
   placement:null, ptPartial:null,
-  xp:0, streak:{ n:0, best:0, last:'', freeze:1 }, days:{},
+  xp:0, spent:0, shop:{ owned:{}, accent:'', avatar:'', mine:[] }, streak:{ n:0, best:0, last:'', freeze:1 }, days:{},
   missions:{}, srs:{},
   academy:{ words:{}, reading:{}, listening:{}, writing:[], speaking:[], tasks:{} },
   talk:{ sessions:0 }, ach:{}, flags:{}, chest:{ date:'', opened:false, total:0 },
@@ -479,6 +479,7 @@ function applyPrefs(){
   const r=document.documentElement, s=T.S.set;
   r.style.setProperty('--fs', s.fs||1);
   if(s.theme==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', s.theme);
+  const ac=(T.S.shop&&T.S.shop.accent)||''; if(ac) r.setAttribute('data-accent',ac); else r.removeAttribute('data-accent');
   if(s.motion==='off') r.setAttribute('data-motion','off'); else r.removeAttribute('data-motion');
   document.body.classList.toggle('focus-mode', !!s.focus);
 }
@@ -566,7 +567,7 @@ T.shell = (tab, content) => {
     h('div',{class:'brand'}, T.logo(), h('span',null,'طلاقة')),
     h('div',{class:'grow'}),
     h('button',{class:'chip', title:'سلسلة الأيام', onclick:()=>T.go('me'), 'aria-label':'سلسلة الأيام '+T.S.streak.n}, T.flame(), T.S.streak.n),
-    h('button',{class:'chip gold', title:'نقاط الخبرة', onclick:()=>T.go('me'), 'aria-label':'نقاط الخبرة '+T.S.xp}, T.starFill(), T.S.xp)));
+    h('button',{class:'chip gold', title:'رصيد النقاط · المتجر', onclick:()=>T.go('shop'), 'aria-label':'رصيد النقاط '+T.bal()+'، افتح المتجر'}, T.starFill(), T.bal())));
   const bar = h('nav',{class:'tabbar','aria-label':'التنقل'}, h('div',{class:'wrap'}, TABS.map(t=>
     h('button',{class:'tab', 'aria-current': t===tab?'page':null, onclick:()=>T.go(t)}, T.icon(t), h('span',null,TAB_LABEL[t]), t==='review'&&due>0 ? h('span',{class:'dot'}, due>99?'99+':due) : null))));
   return h('div',{style:{display:'contents'}}, top, h('main',{class:'page wrap'}, content), bar);
