@@ -305,3 +305,9 @@ select.field{appearance:auto}
 :root[data-theme="dark"][data-accent="rose"]{--brand:#F08AA8;--brand-ink:#3A0A1A;--brand-soft:#4A1F2E}
 :root[data-theme="dark"][data-accent="indigo"]{--brand:#8FA0F5;--brand-ink:#0B1233;--brand-soft:#1F2750}
 :root[data-theme="dark"][data-accent="olive"]{--brand:#A6C75A;--brand-ink:#1A2606;--brand-soft:#2B3A12}
+
+/* floating stop-audio pill */
+.stopaudio{position:fixed;inset-inline-start:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+.stopaudio.on{display:inline-flex}
+.voicebtn{white-space:nowrap}
+.voicebtn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}

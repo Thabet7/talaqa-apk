@@ -243,8 +243,10 @@ clips.play = (text, voice, rate) => new Promise(res=>{
 const tts = T.tts = { token:0, fails:0, _broken:false, voices:[],
   get broken(){ return this._broken && !clips.set; }, set broken(v){ this._broken=v; } };
 const synthOK = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
-tts.supported = () => !!clips.set || synthOK();
-tts.synthOk = () => synthOK() && !tts._broken;          // for text that has no recording (AI replies)
+const nTTS = () => { try{ return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech; }catch(e){ return null; } };
+const nativeOK = () => !!nTTS() && !tts._nbroken;
+tts.supported = () => !!clips.set || nativeOK() || synthOK();
+tts.synthOk = () => nativeOK() || (synthOK() && !tts._broken);          // for text that has no recording (AI replies)
 function loadVoices(){ try{ tts.voices = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); }catch(e){} }
 if(synthOK()){ loadVoices(); try{ speechSynthesis.addEventListener('voiceschanged', loadVoices); }catch(e){} }
 tts.pick = idx => {
@@ -259,7 +261,17 @@ tts.say = (text, o={}) => {
   if(clips.has(text, cv)) return clips.play(text, cv, o.rate).then(ok=> ok ? true : synth(text,o));
   return synth(text,o);
 };
+const synthNative = (text, o={}) => { const p=nTTS(); tts.nbusy=(tts.nbusy||0)+1; const my=tts.token;
+  const want = T.S.set.nvoice, nv = want && tts._nv && tts._nv.find(x=>x.name===want);
+  return p.speak(Object.assign({ text, lang:'en-US', rate:o.rate||T.S.set.rate||.92, pitch:o.pitch||1, volume:Math.min(1,.6+vol()*.4), category:'ambient' }, nv?{ voice:nv.i, lang:nv.lang||'en-US' }:{}))
+    .then(()=>{ tts.nfails=0; return true; }).catch(()=>{ if(my===tts.token && ++tts.nfails>=2) tts._nbroken=true; return false; })
+    .finally(()=>{ tts.nbusy=Math.max(0,(tts.nbusy||1)-1); }); };
+tts.nfails=0;
+tts.native = () => !!nTTS();
+tts.loadNative = async () => { const p=nTTS(); if(!p) return []; if(tts._nv) return tts._nv; try{ const r=await p.getSupportedVoices(); tts._nv=((r&&r.voices)||[]).map((v,i)=>({ i, name:v.name||v.voiceURI, lang:(v.lang||'').replace('_','-') })).filter(v=>/^en/i.test(v.lang)); }catch(e){ tts._nv=[]; } return tts._nv; };
+setTimeout(()=>{ tts.loadNative(); }, 1500);
 const synth = (text, o={}) => new Promise(res=>{
+  if(nativeOK()) return synthNative(text,o).then(res);
   if(!synthOK()||tts._broken) return res(false);
   try{
     const u = new SpeechSynthesisUtterance(text); const v = tts.pick(o.voice||0);
@@ -286,7 +298,14 @@ tts.script = async (lines, o={}) => {
   }
   return my===tts.token;
 };
-tts.stop = () => { tts.token++; clips.stop(); try{ speechSynthesis.cancel(); }catch(e){} };
+tts.stop = () => { tts.token++; tts.nbusy=0; clips.stop(); try{ speechSynthesis.cancel(); }catch(e){} try{ const p=nTTS(); if(p) p.stop(); }catch(e){} };
+/* floating "stop audio" pill: shows only when something has been playing for a moment */
+(function(){ let el=null, since=0;
+  const busy = () => !!clips.cur || (tts.nbusy>0) || (synthOK() && (()=>{ try{ return speechSynthesis.speaking; }catch(e){ return false; } })());
+  setInterval(()=>{ if(!document.body) return; const b=busy(); if(b&&!since) since=Date.now(); if(!b) since=0;
+    const show = b && Date.now()-since>700;
+    if(show && !el){ el=document.createElement('button'); el.className='stopaudio'; el.type='button'; el.setAttribute('aria-label','إيقاف الصوت'); el.textContent='⏹ إيقاف الصوت'; el.onclick=()=>{ tts.stop(); T.sfx&&T.sfx('tap'); }; document.body.appendChild(el); }
+    if(el) el.classList.toggle('on', show); }, 250); })();
 clips.load();
 
 /* ---------- speech recognition: browser API, or Android native recognizer (Capacitor plugin) ---------- */
@@ -330,7 +349,7 @@ function startNative(P, o){
     lastEvt=Math.max(lastEvt, Date.now()-300); settle=setTimeout(wait,400); };
   async function begin(){
     if(ended) return; seg=''; t0=Date.now(); lastEvt=t0; sessions++;
-    try{ await P.start({ language:o.lang||'en-US', maxResults:1, partialResults:true, popup:false }); }
+    try{ await P.start({ language:o.lang||'en-US', maxResults:1, partialResults:true, popup:false, preferOffline: T.S.set.offlineStt!==false }); }
     catch(e){ const m=String(e&&e.message||e).toLowerCase(); return fail(m.includes('permission')?'not-allowed': m.includes('not available')||m.includes('unavailable')||m.includes('not implemented')?'no-service':'audio'); }
     if(stopped||ended){ try{P.stop();}catch(e){} return sessionOver(); }
     clearInterval(poll); poll=setInterval(async()=>{ try{ const r=await P.isListening(); if(!r.listening && Date.now()-t0>800){ sessionOver(); } }catch(e){} },250);

@@ -1,4 +1,4 @@
-/* Talk-First curriculum: 20 conversation missions, A1 → B2.
+/* Talk-First curriculum: 28 conversation missions, A1 → C1.
    dlg: alternating lines, even index = the other person, odd index = YOU.
    ph : [english, arabic, note]   rp: [prompt, correct, wrong, wrong]   tp: grammar topics (for personal tips) */
 (function(){
@@ -6,7 +6,8 @@ T.data.stages = [
   { id:'A1', ar:'البقاء', sub:'تعرّف، اطلب، اشترِ، تحدّث عن عائلتك' },
   { id:'A2', ar:'الحياة اليومية', sub:'روتينك، الاتجاهات، المواعيد، ما حدث أمس' },
   { id:'B1', ar:'الاستقلال', sub:'السفر، الآراء، الحكايات، حلّ المشاكل' },
-  { id:'B2', ar:'الأكاديمي والمهني', sub:'المقابلات، النقاش، الافتراضات' }
+  { id:'B2', ar:'الأكاديمي والمهني', sub:'المقابلات، النقاش، الافتراضات' },
+  { id:'C1', ar:'الإتقان المتقدّم', sub:'التفاوض، الاختلاف بأدب، وصف البيانات، الندوات' }
 ];
 
 T.data.missions = [
@@ -238,6 +239,78 @@ T.data.missions = [
    ["Are you allergic to any medicine?","No, I'm not.","No, I don't allergic.","I'm going home."]],
   sp:{ q:"عندك زكام منذ ثلاثة أيام. اشرح الأعراض للطبيب في ثلاث جمل.", model:"I don't feel well. I have a sore throat and a cough, and I've had them for three days. I also have a fever.", frame:["I don't feel well. I have …","I've had it for … / since …","I also have …"] } },
 
+{ id:'restaurant', st:'A2', ic:'🍽️', en:'At the restaurant', ar:'في المطعم', goal:'تطلب وجبة كاملة بلباقة وتطلب الفاتورة.', tp:['modal'],
+  dlg:[
+   ["Good evening. Are you ready to order?","مساء الخير. هل أنتم جاهزون للطلب؟"],
+   ["Yes. I'd like the grilled chicken, please.","نعم. أودّ الدجاج المشوي من فضلك."],
+   ["Would you like rice or potatoes with that?","هل تفضّل أرزاً أم بطاطا معه؟"],
+   ["Rice, please. And could I have a glass of water?","أرز من فضلك. وهل يمكن أن أحصل على كأس ماء؟"],
+   ["Of course. Would you like anything for dessert?","بالتأكيد. هل تريد شيئاً للتحلية؟"],
+   ["Not now, thanks. Could we have the bill, please?","ليس الآن، شكراً. هل يمكن أن نحصل على الفاتورة من فضلك؟"],
+   ["Certainly. That's twenty-four dollars.","بالتأكيد. المجموع أربعة وعشرون دولاراً."],
+   ["Here you are. Keep the change.","تفضّل. احتفظ بالباقي."]],
+  ph:[
+   ["I'd like …, please.","أودّ … من فضلك.","طلب مهذب."],
+   ["Could I have …?","هل يمكن أن أحصل على …؟","طلب لطيف لأي شيء."],
+   ["What do you recommend?","ماذا تنصح؟","اسأل النادل عن الأفضل."],
+   ["Could we have the bill, please?","هل يمكن الفاتورة من فضلك؟","في نهاية الوجبة."],
+   ["Is service included?","هل الخدمة مشمولة؟","لمعرفة البقشيش."],
+   ["Keep the change.","احتفظ بالباقي.","بقشيش بسيط."]],
+  pat:{ t:"I'd like / Could I have", f:"I'd like + اسم — Could I have + اسم, please?", ex:[["I'd like a salad, please.","أودّ سلطة من فضلك."],["Could I have some water?","هل يمكن أن أحصل على بعض الماء؟"],["We'd like a table for two.","نودّ طاولة لشخصين."]],
+        tip:"«I want» تبدو مباشرة جداً. «I'd like» أنعم بكثير وتصلح في أي مطعم أو متجر، وإضافة please تكمل اللطف." },
+  rp:[
+   ["Are you ready to order?","Yes. I'd like the grilled chicken, please.","Yes. I want grilled chicken me please.","Yes. I would liking the chicken grill."],
+   ["Would you like rice or potatoes?","Rice, please. And could I have some water?","Rice please. And I can have water some?","Rice, please. Could I having water?"],
+   ["Anything for dessert?","Not now, thanks. Could we have the bill, please?","Not now thanks. We can have bill please we?","No now. Give the bill to us please."]],
+  sp:{ q:"أنت في مطعم. اطلب وجبة ومشروباً بجملتين مهذبتين.", model:"I'd like the pasta, please. And could I have a glass of orange juice?", frame:["I'd like … , please.","Could I have …?","Could we have the bill?"] } },
+{ id:'hobbies', st:'A2', ic:'🎨', en:'My free time', ar:'وقت فراغي وهواياتي', goal:'تتحدث عن هواياتك وعدد مرات ممارستها.', tp:['ger'],
+  dlg:[
+   ["What do you like doing in your free time?","ماذا تحب أن تفعل في وقت فراغك؟"],
+   ["I love reading, and I enjoy cooking, too.","أحب القراءة، وأستمتع بالطبخ أيضاً."],
+   ["Nice! How often do you cook?","رائع! كم مرة تطبخ؟"],
+   ["Almost every day. On weekends I cook for my friends.","تقريباً كل يوم. وفي عطلة نهاية الأسبوع أطبخ لأصدقائي."],
+   ["That sounds fun. Do you play any sports?","يبدو ممتعاً. هل تمارس أي رياضة؟"],
+   ["Yes, I play tennis twice a week, but I'm not very good.","نعم، ألعب التنس مرتين في الأسبوع، لكنني لست ماهراً جداً."],
+   ["I'm not good at tennis either. Maybe we can play together.","أنا لست جيداً في التنس أيضاً. ربما نلعب معاً."],
+   ["Great idea! I'm free on Saturday morning.","فكرة رائعة! أنا متفرغ صباح السبت."]],
+  ph:[
+   ["I love / I enjoy + -ing","أحب / أستمتع بـ …","I love reading."],
+   ["How often do you …?","كم مرة …؟","للسؤال عن التكرار."],
+   ["twice a week","مرتين في الأسبوع","عدد المرات + a + فترة."],
+   ["I'm (not) very good at …","أنا (لست) ماهراً في …","للحديث عن مستواك."],
+   ["Maybe we can … together.","ربما نستطيع أن … معاً.","اقتراح لطيف."],
+   ["I'm free on …","أنا متفرغ يوم …","لتحديد موعد."]],
+  pat:{ t:"أحب + فعل -ing", f:"love / like / enjoy / hate + verb-ing", ex:[["I enjoy cooking for my friends.","أستمتع بالطبخ لأصدقائي."],["She likes swimming in the sea.","هي تحب السباحة في البحر."],["I don't like waking up early.","لا أحب الاستيقاظ باكراً."]],
+        tip:"بعد love / like / enjoy / hate نضيف الفعل بصيغة -ing (reading, cooking). وللتكرار نستخدم once / twice / three times + a week." },
+  rp:[
+   ["What do you like doing in your free time?","I love reading and I enjoy cooking.","I love read and I enjoying cook.","I like to reading and enjoy to cook."],
+   ["How often do you play tennis?","I play twice a week, but I'm not very good.","I playing twice week, but I not very good.","I play two time in week, but not good very."],
+   ["Are you free on Saturday?","Yes, I'm free in the morning.","Yes, I free on the morning.","Yes, I am freeing morning."]],
+  sp:{ q:"تحدّث عن هواية تحبها وعدد مرات ممارستها بجملتين.", model:"I love swimming. I go to the pool three times a week.", frame:["I love / enjoy + -ing","I … twice a week.","I'm (not) very good at …"] } },
+{ id:'weather', st:'A2', ic:'🌦️', en:'Weather & clothes', ar:'الطقس والملابس', goal:'تصف الطقس وتتوقعه وتقرر ماذا ترتدي.', tp:['tense'],
+  dlg:[
+   ["What's the weather like today?","كيف الطقس اليوم؟"],
+   ["It's cold and cloudy, but it isn't raining.","الجو بارد وغائم، لكنها لا تمطر."],
+   ["What's the forecast for tomorrow?","ما توقعات الطقس لغد؟"],
+   ["It's going to be sunny, but it'll be windy in the afternoon.","سيكون مشمساً، لكنه سيكون عاصفاً بعد الظهر."],
+   ["Then I'll take a jacket. Is it warm enough for the beach?","إذن سآخذ سترة. هل الجو دافئ بما يكفي للشاطئ؟"],
+   ["Not really. It's about fifteen degrees, so it's too cold to swim.","ليس تماماً. الحرارة نحو خمس عشرة درجة، فالجو بارد جداً للسباحة."],
+   ["OK. Let's go for a walk instead. What should I wear?","حسناً. لنذهب للمشي بدلاً من ذلك. ماذا أرتدي؟"],
+   ["Wear a warm coat and bring an umbrella, just in case.","ارتدِ معطفاً دافئاً وخذ مظلة تحسباً."]],
+  ph:[
+   ["What's the weather like?","كيف الطقس؟","السؤال الأشهر عن الجو."],
+   ["It's cold / sunny / windy.","الجو بارد / مشمس / عاصف.","صفات الطقس."],
+   ["It's going to rain.","ستمطر.","going to للتوقع القريب."],
+   ["It's too cold to …","الجو بارد جداً لأن …","too + صفة + to + فعل."],
+   ["What's the forecast?","ما التوقعات؟","نشرة الطقس."],
+   ["just in case","تحسباً","للاحتياط."]],
+  pat:{ t:"going to للتوقعات", f:"It's going to + فعل — It's too + صفة + to + فعل", ex:[["It's going to rain this afternoon.","ستمطر بعد الظهر."],["It's too hot to play outside.","الجو حار جداً للعب بالخارج."],["It isn't warm enough to swim.","الجو ليس دافئاً بما يكفي للسباحة."]],
+        tip:"للتوقع المبني على مؤشرات (غيوم سوداء مثلاً) استخدم going to. وتعلّم too … to و … enough to فهي تتكرر كثيراً في الحياة وفي الامتحانات." },
+  rp:[
+   ["What's the weather like today?","It's cold and cloudy, but it isn't raining.","It cold and cloud, but it not rain.","Is cold and cloudy, but not raining it."],
+   ["What's the forecast for tomorrow?","It's going to be sunny, but it'll be windy.","It going to sunny, but windy will it.","It is go to be sun, but it will windy."],
+   ["Is it warm enough for the beach?","Not really. It's too cold to swim.","Not really. It's too cold for swimming to.","No really. It cold too for swim."]],
+  sp:{ q:"صف طقس اليوم وما تتوقعه غداً بجملتين.", model:"It's hot and sunny today. Tomorrow it's going to be cloudy, so I'll take a light jacket.", frame:["It's … today.","Tomorrow it's going to be …","It's too … to …"] } },
 { id:'travel', st:'B1', ic:'✈️', en:'Airport & hotel', ar:'المطار والفندق', goal:'تنجز إجراءات السفر والإقامة وتسأل بلباقة.', tp:['report'],
   dlg:[
    ["Good morning. May I see your passport, please?","صباح الخير. هل أستطيع رؤية جواز سفرك من فضلك؟"],
@@ -509,8 +582,130 @@ T.data.missions = [
    ["Whenever you're ready.","Good morning, everyone. Today I'm going to talk about energy.","Good morning. Today I talk about energy yesterday.","I am going talk energy to you."],
    ["How is your talk organised?","First, I'll explain the problem. Then I'll suggest solutions.","First I explained, then I will suggesting.","Organised is my talk first."],
    ["Why has it grown so quickly?","Good question. The main reason is that the cost has dropped.","Good question. The reason main is cost dropped.","Because yesterday I am dropped."]],
-  sp:{ q:"قدّم موضوعاً من اختيارك بثلاث جمل: أعلن الموضوع، ثم خطة العرض، ثم أول نقطة.", model:"Good morning, everyone. Today I'm going to talk about the benefits of reading. First, I'll explain how reading improves vocabulary. Then I'll give two examples.", frame:["Today I'm going to talk about …","First, I'll … Then, I'll …","As you can see / For example, …"] } }
+  sp:{ q:"قدّم موضوعاً من اختيارك بثلاث جمل: أعلن الموضوع، ثم خطة العرض، ثم أول نقطة.", model:"Good morning, everyone. Today I'm going to talk about the benefits of reading. First, I'll explain how reading improves vocabulary. Then I'll give two examples.", frame:["Today I'm going to talk about …","First, I'll … Then, I'll …","As you can see / For example, …"] } },
+/* ---------------- C1 ---------------- */
+{ id:'negotiate', st:'C1', ic:'🤝', en:'Negotiating a deal', ar:'التفاوض على اتفاق', goal:'تقدّم عرضاً وتفاوض على الشروط وتصل إلى حل وسط بلباقة.', tp:['cond'],
+  dlg:[
+   ["Thanks for meeting us. We'd like to discuss the price of the annual contract.","شكراً على اللقاء. نود مناقشة سعر العقد السنوي."],
+   ["Of course. Our initial proposal is twelve thousand dollars, but we're open to discussion.","بالطبع. عرضنا الأولي اثنا عشر ألف دولار، لكننا منفتحون للنقاش."],
+   ["That's a little above our budget. Could you bring it down to ten?","هذا أعلى قليلاً من ميزانيتنا. هل يمكنك خفضه إلى عشرة؟"],
+   ["I could consider that if you were willing to sign for two years.","يمكنني النظر في ذلك إذا كنتم مستعدين للتوقيع لسنتين."],
+   ["Two years is a long commitment. What would that include?","سنتان التزام طويل. ماذا سيشمل ذلك؟"],
+   ["We'd include free support and one major upgrade at no extra charge.","سنضمّن دعماً مجانياً وتحديثاً رئيسياً واحداً دون تكلفة إضافية."],
+   ["That sounds reasonable. If you can put that in writing, we have a deal.","يبدو معقولاً. إذا استطعتم كتابة ذلك، فلدينا اتفاق."],
+   ["Absolutely. I'll send the revised draft by tomorrow.","بكل تأكيد. سأرسل المسودة المعدّلة غداً."]],
+  ph:[
+   ["Our initial proposal is…","عرضنا الأولي هو…","نقطة انطلاق التفاوض."],
+   ["Would you be willing to…?","هل أنتم مستعدون لـ…؟","صيغة مهذبة لطلب تنازل."],
+   ["I could consider that if…","يمكنني النظر في ذلك إذا…","تنازل مشروط."],
+   ["Let's meet halfway.","لنلتقِ في منتصف الطريق.","للوصول إلى حل وسط."],
+   ["That sounds reasonable.","يبدو هذا معقولاً.",""],
+   ["Could you put that in writing?","هل يمكنك كتابة ذلك؟","لتثبيت الاتفاق."]],
+  pat:{ t:"الجمل الشرطية للتفاوض (If … would)", f:"If + past simple, … would + فعل — Would you be willing to + فعل؟", ex:[["If you signed for two years, we would lower the price.","لو وقّعتم لسنتين، لخفضنا السعر."],["Would you be willing to pay in advance?","هل أنتم مستعدون للدفع مقدماً؟"],["We could offer free support if you increased the order.","يمكننا تقديم دعم مجاني إذا زدتم الطلب."]],
+        tip:"صيغة الشرط الثاني (if + past) تجعل العرض افتراضياً وأخف ضغطاً، وهي لغة التفاوض المهذب. ستحتاجها في الاجتماعات وفي مهام التحدث المتقدمة في IELTS وTOEFL." },
+  rp:[
+   ["Could you bring the price down to ten thousand?","I could consider that if you were willing to sign for two years.","I consider that if you will willing sign two years.","I could considering that if you are sign two years."],
+   ["Would you be willing to pay in advance?","That depends. If you offered a discount, we would.","That depends. If you will offer discount, we would to.","Depend. If you offer discount we will would."],
+   ["Can we reach an agreement today?","Let's meet halfway and put it in writing.","Let's meeting halfway and putting it writing.","We meet halfway in writing put."]],
+  sp:{ q:"أنت تفاوض على سعر خدمة. اقترح تنازلاً مشروطاً بجملتين.", model:"I could consider lowering the price if you were willing to sign for two years. Would you be willing to pay half in advance?", frame:["I could consider … if you …","Would you be willing to …?","Let's meet halfway."] } },
+{ id:'disagree', st:'C1', ic:'🧩', en:'Disagreeing politely', ar:'الاختلاف بأدب', goal:'تعبّر عن رأي مخالف دون صدام: تعترف بحجة الآخر ثم تقدّم حجتك وبديلك.', tp:['link'],
+  dlg:[
+   ["I think we should cut the project budget and focus on speed.","أعتقد أن علينا خفض ميزانية المشروع والتركيز على السرعة."],
+   ["I see your point, but I'm not sure that would solve the real problem.","أفهم وجهة نظرك، لكنني لست متأكداً أن ذلك سيحل المشكلة الحقيقية."],
+   ["Really? Speed is what our clients keep asking for.","حقاً؟ السرعة هي ما يطلبه عملاؤنا باستمرار."],
+   ["That's true. That said, if quality drops, we may lose them anyway.","هذا صحيح. ومع ذلك، إن انخفضت الجودة فقد نخسرهم على أي حال."],
+   ["Hmm. So what would you suggest?","همم. إذن ما الذي تقترحه؟"],
+   ["Perhaps we could keep the budget but reduce the number of features.","ربما يمكننا إبقاء الميزانية وتقليل عدد الميزات."],
+   ["That's an interesting compromise. I'd need to check with the team.","حل وسط مثير للاهتمام. سأحتاج إلى مراجعة الفريق."],
+   ["Of course. Let's agree to disagree for now and revisit it on Monday.","بالطبع. لنتفق على الاختلاف الآن ونعود إليه يوم الاثنين."]],
+  ph:[
+   ["I see your point, but…","أفهم وجهة نظرك، لكن…","اعتراف ثم اعتراض."],
+   ["That's true. That said, …","هذا صحيح. ومع ذلك، …","تنازل جزئي قبل حجتك."],
+   ["I'm not sure that would work.","لست متأكداً أن ذلك سينجح.","ألطف من «لا أوافق»."],
+   ["Perhaps we could…","ربما يمكننا…","تقديم بديل."],
+   ["Let's agree to disagree.","لنتفق على أن نختلف.","لإنهاء النقاش بسلام."],
+   ["I'd need to think about that.","سأحتاج للتفكير في ذلك.","تكسب وقتاً دون رفض."]],
+  pat:{ t:"أدوات التنازل (concession)", f:"I see your point, but … / That said, … / Although …, …", ex:[["I see your point, but the deadline is too tight.","أفهم وجهة نظرك، لكن الموعد النهائي ضيق جداً."],["Although the plan is cheap, it carries some risk.","مع أن الخطة رخيصة، فهي تحمل بعض المخاطرة."],["That's true. That said, we should test it first.","هذا صحيح. ومع ذلك، علينا اختباره أولاً."]],
+        tip:"ابدأ بالنقطة التي توافق عليها ثم اعترض. يبدو كلامك متوازناً ومقنعاً أكثر، وهذا ما تقيّمه معايير التماسك والترابط في الامتحانات." },
+  rp:[
+   ["I think we should cut the budget.","I see your point, but I'm not sure that would solve the problem.","I see you point but I not sure that solve the problem.","I am see your point, but not sure it is solving."],
+   ["Speed is what our clients want.","That's true. That said, quality matters too.","That true. Said that, the quality is matter.","That's true. Say that, quality matters to."],
+   ["So are we agreed?","Let's agree to disagree and revisit it on Monday.","Let's agree disagree and revisit on Monday it.","We agree to disagreeing and revisiting Monday."]],
+  sp:{ q:"زميلك يقترح فكرة لا تقتنع بها. اعترف بنقطة له ثم اعترض بلطف وقدّم بديلاً.", model:"I see your point, but I'm not sure that would work. That said, perhaps we could test it with a small group first.", frame:["I see your point, but …","That said, …","Perhaps we could …"] } },
+{ id:'graph', st:'C1', ic:'📊', en:'Describing data', ar:'وصف البيانات والرسوم', goal:'تصف اتجاهات رسم بياني بدقة وتقارن الأرقام بلغة مناسبة للامتحانات والعروض.', tp:['coll'],
+  dlg:[
+   ["Could you walk us through the chart on page three?","هل يمكنك أن تشرح لنا الرسم البياني في الصفحة الثالثة؟"],
+   ["Certainly. The graph shows how online sales changed between 2018 and 2023.","بالتأكيد. يوضح الرسم كيف تغيّرت المبيعات عبر الإنترنت بين 2018 و2023."],
+   ["What was the overall trend?","ما كان الاتجاه العام؟"],
+   ["Overall, sales rose steadily, with a sharp increase in 2020.","بشكل عام ارتفعت المبيعات بثبات، مع زيادة حادة في 2020."],
+   ["And what happened after that?","وماذا حدث بعد ذلك؟"],
+   ["After 2020 the growth slowed down, and the figure levelled off at around forty percent.","بعد 2020 تباطأ النمو واستقر الرقم عند نحو أربعين بالمئة."],
+   ["How does that compare with in-store sales?","كيف يقارن ذلك بالمبيعات في المتاجر؟"],
+   ["In-store sales fell slightly, and they now account for only a third of the total.","انخفضت مبيعات المتاجر قليلاً، وهي الآن تشكّل ثلث المجموع فقط."]],
+  ph:[
+   ["The graph shows how … changed.","يوضح الرسم كيف تغيّر…","افتتاح الوصف."],
+   ["Overall, … rose steadily.","بشكل عام، ارتفع … بثبات.","«Overall» تلخّص الاتجاه العام."],
+   ["a sharp increase / a slight decline","زيادة حادة / انخفاض طفيف","صفة + اسم لوصف الحجم."],
+   ["levelled off at …","استقر عند …","توقف التغيّر."],
+   ["account for … percent","شكّل … بالمئة","للنسب والأجزاء."],
+   ["By contrast, …","في المقابل، …","للمقارنة."]],
+  pat:{ t:"لغة الاتجاهات (trends)", f:"فعل (rose / fell / levelled off) + ظرف (sharply / slightly / steadily) — أو — a + صفة + اسم (a sharp rise)", ex:[["Sales rose sharply in 2020.","ارتفعت المبيعات بحدّة في 2020."],["There was a slight decline in prices.","حدث انخفاض طفيف في الأسعار."],["Online sales account for forty percent of the total.","المبيعات عبر الإنترنت تشكّل أربعين بالمئة من المجموع."]],
+        tip:"صف الشكل العام أولاً ثم أهم الأرقام فقط، ولا تقرأ كل رقم. هذه أقصر طريق لدرجة عالية في IELTS Writing Task 1 وفي المهام التي تصف بيانات." },
+  rp:[
+   ["What was the overall trend?","Overall, sales rose steadily, with a sharp increase in 2020.","Overall, sales rised steady, with sharp increasing in 2020.","Overall the sales are rise steadily and a sharp increase 2020 in."],
+   ["What happened after 2020?","The growth slowed down and levelled off at forty percent.","The growth slow down and level off in forty percent.","Growth slowed levelled off at the forty percent in."],
+   ["How do in-store sales compare?","By contrast, they fell slightly and account for a third of the total.","By contrast, they fall slight and accounting a third total.","In contrast they slightly fell account for third of total the."]],
+  sp:{ q:"صف اتجاهاً من حياتك أو عملك (ساعات دراسة مثلاً) بثلاث جمل: الاتجاه العام ثم تغيّر حاد ثم رقم.", model:"Overall, my study time rose steadily this year. There was a sharp increase in March, and it now accounts for about two hours a day.", frame:["Overall, … rose / fell …","There was a sharp / slight … in …","… accounts for …"] } },
+{ id:'feedback', st:'C1', ic:'📝', en:'Giving feedback', ar:'تقديم الملاحظات بلباقة', goal:'تقيّم عمل زميل: تبدأ بالإيجابي ثم تقترح تحسيناً بنبرة هادئة.', tp:['modal'],
+  dlg:[
+   ["Do you have a minute? I'd like your feedback on my report.","هل لديك دقيقة؟ أريد ملاحظاتك على تقريري."],
+   ["Sure. Overall it's well structured, and the data is convincing.","بالتأكيد. بشكل عام التقرير منظّم جيداً والبيانات مقنعة."],
+   ["Thanks! Is there anything I should improve?","شكراً! هل هناك ما يجب أن أحسّنه؟"],
+   ["One thing that could be improved is the introduction. It might be worth making it shorter.","شيء يمكن تحسينه هو المقدمة. ربما يستحق الأمر جعلها أقصر."],
+   ["That's fair. I thought it needed more background.","هذا عادل. ظننت أنها تحتاج مزيداً من الخلفية."],
+   ["I understand, but you could move the background to an appendix.","أفهم، لكن يمكنك نقل الخلفية إلى ملحق."],
+   ["Good idea. I hadn't thought of that. Anything else?","فكرة جيدة. لم أفكر بذلك. أي شيء آخر؟"],
+   ["Just one more thing: the conclusion should state your recommendation more clearly.","شيء واحد فقط: يجب أن توضّح الخاتمة توصيتك بشكل أكبر."]],
+  ph:[
+   ["Overall, it's well structured.","بشكل عام، هو منظّم جيداً.","ابدأ بالإيجابي."],
+   ["One thing that could be improved is…","شيء يمكن تحسينه هو…","نقد بلا اتهام."],
+   ["It might be worth making it shorter.","ربما يستحق الأمر جعله أقصر.","اقتراح ناعم وغير آمر."],
+   ["You could consider…","يمكنك أن تفكّر في…","خيار لا أمر."],
+   ["That's fair.","هذا عادل.","لاستقبال الملاحظة بهدوء."],
+   ["I hadn't thought of that.","لم أفكر بذلك.","تقبّل فكرة جديدة."]],
+  pat:{ t:"التلطيف بالأفعال الناقصة (hedging)", f:"might / could / It might be worth + ‑ing / You could consider + ‑ing", ex:[["It might be worth making it shorter.","ربما يستحق الأمر جعلها أقصر."],["You could consider adding an example.","يمكنك التفكير في إضافة مثال."],["This part could be clearer.","هذا الجزء يمكن أن يكون أوضح."]],
+        tip:"استبدل «You must change this» بـ «You could consider changing this». المعنى قريب والنبرة أهدأ بكثير. هذا التلطيف علامة لغة متقدمة في العمل وفي الامتحانات." },
+  rp:[
+   ["Is there anything I should improve?","One thing that could be improved is the introduction.","One thing that could improve is the introduction it.","Something could be improving is introduction."],
+   ["I thought it needed more background.","I understand, but it might be worth moving it to an appendix.","I understand but it might worth to move it appendix.","I understand, but you must to moving it in appendix."],
+   ["Thanks for the feedback.","You're welcome. Overall, it's a strong report.","You welcome. In overall, it is strong a report.","Welcome you. Overall strong is report."]],
+  sp:{ q:"زميل يطلب رأيك بعمله. ابدأ بنقطة إيجابية ثم اقترح تحسيناً بلغة لطيفة.", model:"Overall, it's well organised. One thing that could be improved is the ending. It might be worth stating your main point more clearly.", frame:["Overall, it's …","One thing that could be improved is …","It might be worth + -ing"] } },
+{ id:'seminar', st:'C1', ic:'🔬', en:'Critical questions in a seminar', ar:'أسئلة نقدية في الندوة', goal:'تنتقد دراسة بدقة وتُبرز نقطتك بأدوات التركيز والقلب البلاغي.', tp:['inv'],
+  dlg:[
+   ["So, does anyone have questions about Dr. Hale's study?","إذن، هل لدى أحد أسئلة حول دراسة د. هيل؟"],
+   ["Yes. What I find unconvincing is the sample size. Only forty people took part.","نعم. ما أجده غير مقنع هو حجم العينة. أربعون شخصاً فقط شاركوا."],
+   ["That's a fair criticism. Do you think the results would have been different?","نقد عادل. هل تعتقد أن النتائج كانت ستختلف؟"],
+   ["Possibly. Not only was the sample small, but it also came from a single university.","ربما. لم تكن العينة صغيرة فحسب، بل جاءت أيضاً من جامعة واحدة."],
+   ["Good point. What would you recommend for future research?","نقطة جيدة. ماذا توصي للبحث المستقبلي؟"],
+   ["What matters most is replicating the study with participants from different backgrounds.","الأهم هو تكرار الدراسة مع مشاركين من خلفيات مختلفة."],
+   ["I agree. Rarely do studies this small justify such strong conclusions.","أوافق. نادراً ما تبرّر دراسات بهذا الصغر استنتاجات بهذه القوة."],
+   ["Exactly. Until it is replicated, I would treat the findings with caution.","تماماً. إلى أن تتكرر الدراسة، سأتعامل مع النتائج بحذر."]],
+  ph:[
+   ["What I find unconvincing is…","ما أجده غير مقنع هو…","جملة تركيز (cleft)."],
+   ["That's a valid concern.","هذا قلق وجيه.","لاستقبال نقد أو سؤال."],
+   ["Not only …, but also …","ليس فقط …، بل أيضاً …","بعد Not only يأتي الفعل المساعد أولاً."],
+   ["What matters most is…","الأهم هو…","لإبراز أولويتك."],
+   ["Rarely do studies …","نادراً ما …","قلب بعد ظرف نفي: Rarely do + فاعل."],
+   ["I would treat the findings with caution.","سأتعامل مع النتائج بحذر.","لغة أكاديمية حذرة."]],
+  pat:{ t:"التركيز والقلب (cleft & inversion)", f:"What + فاعل + فعل + is + العنصر المُبرَز — Not only + فعل مساعد + فاعل …, but also …", ex:[["What I find unconvincing is the sample size.","ما أجده غير مقنع هو حجم العينة."],["Not only was the sample small, but it was also biased.","لم تكن العينة صغيرة فحسب، بل كانت متحيّزة أيضاً."],["Rarely do studies this small justify strong claims.","نادراً ما تبرّر دراسات بهذا الصغر ادعاءات قوية."]],
+        tip:"عندما تريد إبراز نقطة ابدأ بـ «What … is …». وبعد Not only وRarely تأتي الجملة بترتيب السؤال (فعل مساعد ثم فاعل). هذه أدوات C1 التي تلفت انتباه المصحّح." },
+  rp:[
+   ["Do you have any questions?","Yes. What I find unconvincing is the sample size.","Yes. What I find unconvincing it is the sample size.","Yes. I find what unconvincing the sample size is."],
+   ["What was wrong with the sample?","Not only was it small, but it was also biased.","Not only it was small, but also biased it was.","Not only was small, but it also bias."],
+   ["How should we treat the findings?","Until it is replicated, I would treat them with caution.","Until it replicated, I would treat with caution them.","Until replicating it is, I treat caution them."]],
+  sp:{ q:"انتقد دراسة أو فيلماً أو خطة بجملتين: ما لا يقنعك (What … is …) ثم نقطة إضافية (Not only … but also).", model:"What I find unconvincing is the evidence. Not only was it limited, but it was also collected in only one city.", frame:["What I find unconvincing is …","Not only was/were …, but also …","I would treat … with caution."] } }
 ];
+
 
 /* normalise phrases into items and register them for spaced repetition */
 T.data.missions.forEach(m=>{

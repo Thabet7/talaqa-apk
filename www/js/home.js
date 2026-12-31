@@ -143,6 +143,7 @@ T.routes.diag = () => {
       d.native ? row('خدمة التعرّف على الجهاز', d.available?'متوفرة':'غير متوفرة', !!d.available) : null,
       d.native ? row('إذن الميكروفون', ({granted:'ممنوح','prompt':'لم يُطلب بعد','prompt-with-rationale':'لم يُطلب بعد',denied:'مرفوض'})[d.perm]||String(d.perm), d.perm==='granted') : null,
       row('تسجيلات الحوارات المدمجة', T.clips.set?String(T.clips.set.size)+' مقطع':'غير موجودة', !!T.clips.set),
+      row('محرك صوت المعلّم الذكي', T.tts.synthOk()?'متوفر':'غير متوفر', !!T.tts.synthOk()),
       row('أصوات النطق الإنجليزية في الجهاز', vs?String(vs):'لا يوجد', vs?true:null),
       row('المؤثرات الصوتية', T.S.set.sfx?'مفعّلة':'متوقفة', !!T.S.set.sfx)); };
   const testMic=h('button',{class:'btn primary block',onclick:()=>{
@@ -154,6 +155,7 @@ T.routes.diag = () => {
     h('div',{class:'row'},h('button',{class:'iconbtn','aria-label':'رجوع',onclick:()=>T.go('me')},T.icon('back')),h('h2',null,'تشخيص الميكروفون والصوت')),
     h('div',{class:'card col'},rows),
     h('div',{class:'card col'},h('h3',null,'جرّب الميكروفون'),testMic,out,h('div',{class:'xs muted'},'إن ظهر النص هنا فالتعرّف يعمل. إن لم يظهر، أرسل لي ما كُتب في الجدول أعلاه.')),
+    h('div',{class:'card col'},h('h3',null,'التسجيل بدون إنترنت'),h('div',{class:'sm'},'التعرّف على الصوت يتم عبر خدمة Google على هاتفك، وتحتاج إنترنت افتراضياً. لتشغيله بدون إنترنت حمّل حزمة الإنجليزية: إعدادات الهاتف ← Google ← إعدادات تطبيقات Google ← البحث والصوت ← الصوت ← التعرّف على الكلام دون اتصال ← حمّل English (US). الأسماء قد تختلف قليلاً حسب نوع الهاتف.')),
     h('div',{class:'card col'},h('h3',null,'جرّب المؤثرات'),
       h('div',{class:'row wrap'},[['ok','صح'],['no','خطأ'],['done','إنجاز'],['star','نجمة'],['streak','سلسلة'],['coin','نقاط'],['go','انطلق']].map(([k,l])=>h('button',{class:'btn secondary',onclick:()=>{ T.sfx(k); }},l))),
       h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! Your speakers are working.')},T.icon('speaker'),' جرّب صوت النطق'))));
@@ -189,6 +191,11 @@ T.routes.me = () => {
     grp('الصوت',
       h('div',{class:'col gap8'},h('label',{class:'b sm'},'سرعة النطق'),seg([[.75,'بطيئة'],[.92,'عادية'],[1.1,'سريعة']],()=>S.set.rate,v=>pref('rate',v))),
       T.clips.set ? h('div',{class:'xs muted'},'الحوارات والعبارات والاستماع تُشغَّل من تسجيلات صوتية مدمجة في التطبيق (امرأة ورجل)، فلا تحتاج أصواتاً مثبّتة على الهاتف.') : null,
+      T.tts.native() ? (()=>{ const sel=h('select',{class:'field','aria-label':'صوت المعلّم'}); const say=()=>T.tts.speak('Hi! I am your English tutor. Let us practise together.');
+        T.tts.loadNative().then(vs=>{ const nm={ 'en-US':'أمريكي','en-GB':'بريطاني','en-AU':'أسترالي','en-IN':'هندي','en-CA':'كندي' }, cnt={}; sel.replaceChildren(h('option',{value:''},'تلقائي'), vs.map(v=>{ cnt[v.lang]=(cnt[v.lang]||0)+1; return h('option',{value:v.name,selected:S.set.nvoice===v.name},(nm[v.lang]||v.lang)+' · صوت '+cnt[v.lang]); })); if(!vs.length) sel.disabled=true; });
+        sel.onchange=()=>{ pref('nvoice',sel.value); say(); };
+        return h('div',{class:'col gap8'},h('label',{class:'b sm'},'صوت المعلّم الذكي'),h('div',{class:'row'},sel,h('button',{class:'btn secondary',onclick:say},T.icon('speaker'),' جرّب')),h('div',{class:'xs muted'},'جرّب عدة أصوات واختر الأوضح لك. المتوفر يعتمد على محرك الصوت في هاتفك.')); })() : null,
+      T.stt.supported() ? sw('التعرّف على الصوت دون إنترنت','يفضّل حزمة الإنجليزية المحمّلة على الهاتف. أطفئه إذا أردت دقة أعلى مع الإنترنت.',()=>S.set.offlineStt!==false,v=>{ pref('offlineStt',v); }) : null,
       voiceSel ? h('div',{class:'col gap8'},h('label',{class:'b sm'},'صوت الجهاز (للنصوص غير المسجّلة)'),voiceSel) : (T.clips.set ? null : h('div',{class:'xs muted'},'لا توجد أصوات إنجليزية مثبّتة على هذا الجهاز.')),
       h('button',{class:'btn secondary',onclick:()=>T.tts.speak('Hello! I am ready to practice English with you.')},T.icon('speaker'),' جرّب الصوت'),
       sw('المؤثرات الصوتية','نغمات حماسية عند الصح والخطأ والإنجاز',()=>S.set.sfx,v=>{ pref('sfx',v); if(v) T.sfx('done'); }),

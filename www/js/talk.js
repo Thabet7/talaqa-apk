@@ -50,7 +50,7 @@ const SCEN = [
 ];
 let chat=null;
 function sysPrompt(sc){
-  return 'You are "Sam", a warm and patient English conversation partner for an Arabic-speaking learner.\nLearner level (CEFR): '+myLevel()+'. Speak at that level or slightly above. Keep every reply to 1-3 short sentences and end with ONE question so the learner keeps talking. Never write Arabic inside "reply".\nScenario: '+sc.sys+'\nFor each learner message also return: "fix" (their latest message corrected into natural English, or null if it was already correct), "tip_ar" (one short friendly tip in Arabic about the most important mistake or a useful phrase, or null), and "hints" (3 short example replies the learner could say next, at their level).\nReturn ONLY a JSON object: {"reply":"...","fix":null,"tip_ar":null,"hints":["...","...","..."]}';
+  return 'You are "Sam", a warm and patient English conversation partner for an Arabic-speaking learner.\nLearner level (CEFR): '+myLevel()+'. Speak at that level or slightly above. Keep every reply to 1-3 short sentences and end with ONE question so the learner keeps talking. Never write Arabic inside "reply".\nScenario: '+sc.sys+'\nFor each learner message also return: "fix" (their latest message corrected into natural English, or null if it was already correct; the text may come from speech recognition, so ignore missing punctuation or capital letters), "tip_ar" (one short friendly tip in Arabic about the most important mistake or a useful phrase, or null), and "hints" (3 short example replies the learner could say next, at their level).\nReturn ONLY a JSON object: {"reply":"...","fix":null,"tip_ar":null,"hints":["...","...","..."]}';
 }
 const transcript = () => chat.msgs.slice(-14).map(m=>(m.r==='ai'?'Sam: ':'Learner: ')+m.t).join('\n');
 async function turn(userText){
@@ -79,10 +79,20 @@ T.talk.drill = () => {
   T.runSession({ steps, tag:'تدريب محادثة', onExit:()=>T.go('home'), onFinish:S=>{ T.addXp(20); T.dailyState().talk=true; T.save(); T.confetti(20); T.sfx('done'); T.go('home'); T.toast('أنهيت تدريب المحادثة. أحسنت!'); } });
 };
 function startChat(sc){
-  chat = { sc, msgs:[], turns:0, live:true, hints:[], speak:T.tts.synthOk() };
+  chat = { sc, msgs:[], turns:0, live:true, hints:[], speak:T.tts.synthOk(), voice:false, tid:0, silent:0 };
   chatScreen(); aiTurn(null);
 }
-let listEl=null, inputEl=null, hintsEl=null, sendBtn=null, micBtn=null, busy=false;
+let listEl=null, inputEl=null, hintsEl=null, sendBtn=null, micBtn=null, voiceBtn=null, busy=false;
+function syncVoice(){ if(voiceBtn){ voiceBtn.classList.toggle('on',!!(chat&&chat.voice)); voiceBtn.setAttribute('aria-pressed',chat&&chat.voice?'true':'false'); } }
+function listen(auto){
+  if(!micBtn || busy || !chat || !chat.live) return;
+  micBtn.classList.add('rec'); T.sfx('rec');
+  const rec=T.stt.start({ onInterim:t=>{ inputEl.value=t; }, onError:c=>{ micBtn.classList.remove('rec'); T.toast(T.stt.errMsg(c),5000); if(chat){ chat.voice=false; syncVoice(); } },
+    onEnd:t=>{ micBtn.classList.remove('rec'); T.sfx('stop'); if(!chat||!chat.live) return;
+      if(t){ chat.silent=0; inputEl.value=t; if(auto&&chat.voice) send(); }
+      else if(auto&&chat.voice){ if(++chat.silent>=2){ chat.voice=false; syncVoice(); T.toast('ما سمعتك. أوقفت المحادثة الصوتية، اضغط زر الميكروفون الأخضر لإعادتها.',4500); } else listen(true); } } });
+  setTimeout(()=>{ try{rec.stop();}catch(e){} },12000);
+}
 function addMsg(r, t){ chat.msgs.push({r,t}); const el=h('div',{class:'msg '+(r==='ai'?'ai':'me')+' en',dir:'ltr'}, h('span',null,t)); if(r==='ai'&&T.tts.synthOk()) el.append(h('button',{class:'iconbtn sm-ic',onclick:()=>T.tts.speak(t),'aria-label':'استمع'}, T.icon('speaker'))); listEl.append(el); el.scrollIntoView({block:'end',behavior:'smooth'}); return el; }
 function setBusy(b){ busy=b; sendBtn.disabled=b; inputEl.disabled=b; }
 async function aiTurn(userText, myEl){
@@ -90,9 +100,13 @@ async function aiTurn(userText, myEl){
   try{
     const r = await turn(userText); wait.remove();
     const reply=str(r.reply)||'Sorry, could you say that again?';
-    addMsg('ai', reply); if(chat.speak) T.tts.speak(reply);
-    if(myEl && (str(r.fix)||str(r.tip_ar))){ const bits=[]; if(str(r.fix)) bits.push(h('div',{class:'en',dir:'ltr'},'✔ '+str(r.fix))); if(str(r.tip_ar)) bits.push(h('div',null,str(r.tip_ar))); myEl.append(h('div',{class:'fix'},bits)); }
+    addMsg('ai', reply);
+    if(myEl && (str(r.fix)||str(r.tip_ar))){ const bits=[]; if(str(r.fix)) bits.push(h('div',{class:'en row',dir:'ltr',style:{gap:'6px'}},h('span',null,'✔ '+str(r.fix)), T.tts.synthOk()?h('button',{class:'iconbtn sm-ic',onclick:()=>T.tts.speak(str(r.fix)),'aria-label':'اسمع التصحيح'},T.icon('speaker')):null)); if(str(r.tip_ar)) bits.push(h('div',null,str(r.tip_ar))); myEl.append(h('div',{class:'fix'},bits)); }
     chat.hints = arr(r.hints).map(str).filter(Boolean).slice(0,3); drawHints();
+    if(chat.speak && chat){ const id=++chat.tid; (async()=>{
+      if(chat.voice && myEl && str(r.fix)) { await T.tts.speak('A better way to say it: '+str(r.fix)); await T.wait(250); }
+      await T.tts.speak(reply);
+      if(chat && chat.live && chat.voice && chat.tid===id && !busy) listen(true); })(); }
   }catch(e){ wait.remove(); T.toast(T.ai.err(e),3500); if(userText) { chat.msgs.pop(); } }
   setBusy(false); inputEl.focus && inputEl.focus();
 }
@@ -107,9 +121,10 @@ function chatScreen(){
   inputEl=h('input',{class:'field en grow',dir:'ltr',type:'text',placeholder:'Type your reply…',autocomplete:'off',autocapitalize:'sentences'});
   inputEl.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); send(); } });
   sendBtn=h('button',{class:'iconbtn','aria-label':'إرسال',onclick:send}, T.icon('send','flip'));
-  micBtn = T.stt.supported() ? h('button',{class:'iconbtn','aria-label':'تحدّث',onclick:()=>{ if(busy) return; micBtn.classList.add('rec'); T.sfx('rec'); const rec=T.stt.start({onInterim:t=>{ inputEl.value=t; }, onError:c=>T.toast(T.stt.errMsg(c),5000), onEnd:t=>{ micBtn.classList.remove('rec'); T.sfx('stop'); if(t){ inputEl.value=t; } }}); setTimeout(()=>{ try{rec.stop();}catch(e){} },12000); }}, T.icon('mic')) : null;
+  micBtn = T.stt.supported() ? h('button',{class:'iconbtn','aria-label':'تحدّث',onclick:()=>{ if(busy) return; T.tts.stop(); listen(false); }}, T.icon('mic')) : null;
+  voiceBtn = (T.stt.supported() && T.tts.synthOk()) ? h('button',{class:'btn secondary sm voicebtn','aria-pressed':'false','aria-label':'المحادثة الصوتية',onclick:()=>{ chat.voice=!chat.voice; chat.silent=0; if(chat.voice){ chat.speak=true; sw.checked=true; T.tts.stop(); T.toast('المحادثة الصوتية: المعلّم يتكلّم ثم يسمعك تلقائياً.',3500); listen(true); } else { T.stt.abortAll(); T.tts.stop(); micBtn&&micBtn.classList.remove('rec'); } syncVoice(); }},'🎙️ صوتية') : null;
   const sw=h('input',{type:'checkbox',checked:chat.speak,onchange:e=>{ chat.speak=e.target.checked; }});
-  const top=h('div',{class:'sess-top'}, h('div',{class:'wrap'}, h('button',{class:'iconbtn','aria-label':'إنهاء',onclick:endChat}, T.icon('close')), h('div',{class:'grow'}, h('div',{class:'b'},chat.sc.ar), h('div',{class:'xs muted'},'مستواك المقدّر: '+myLevel())), T.tts.synthOk()? h('label',{class:'row xs'}, sw, 'صوت'):null));
+  const top=h('div',{class:'sess-top'}, h('div',{class:'wrap'}, h('button',{class:'iconbtn','aria-label':'إنهاء',onclick:endChat}, T.icon('close')), h('div',{class:'grow'}, h('div',{class:'b'},chat.sc.ar), h('div',{class:'xs muted'},'مستواك المقدّر: '+myLevel())), voiceBtn, T.tts.synthOk()? h('label',{class:'row xs'}, sw, 'صوت'):null));
   T.mount(h('div',{class:'sess'}, top, h('div',{class:'wrap sess-body'}, listEl), h('div',{class:'sess-bar'}, h('div',{class:'wrap col gap8'}, hintsEl, h('div',{class:'row'}, micBtn, inputEl, sendBtn)))));
   chat.msgs.forEach(m=>{ const el=h('div',{class:'msg '+(m.r==='ai'?'ai':'me')+' en',dir:'ltr'},m.t); listEl.append(el); }); drawHints();
 }

@@ -34,6 +34,13 @@ jobs:
           npm ci
           npx cap sync android
 
+      - name: Patch speech plugin to prefer offline recognition
+        run: |
+          F=node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java
+          sed -i 's|^\( *\)intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, partialResults);|&\n\1intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, Boolean.TRUE.equals(call.getBoolean("preferOffline", true)));|' "$F"
+          grep -n "EXTRA_PREFER_OFFLINE" "$F"
+          grep -q "EXTRA_PREFER_OFFLINE" "$F"
+
       - name: Build debug APK
         working-directory: android
         run: |

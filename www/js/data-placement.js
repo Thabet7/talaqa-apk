@@ -138,7 +138,7 @@ D.writePrompt = { en:"Some people prefer to study alone, while others prefer to 
 D.speakPrompt = { en:"Describe a person who has had an important influence on your life. Say who the person is, how you know them, and why they are important to you.", sec:45 };
 
 /* Starting mission by level */
-D.startMission = { 1:'hello', 2:'routine', 3:'travel', 4:'interview', 5:'discuss', 6:'discuss' };
+D.startMission = { 1:'hello', 2:'routine', 3:'travel', 4:'interview', 5:'negotiate', 6:'negotiate' };
 
 /* University reference tiers (IELTS Academic overall / TOEFL iBT 1–6 band) */
 D.tiers = [
