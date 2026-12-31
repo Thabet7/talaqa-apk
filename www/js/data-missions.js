@@ -1,4 +1,4 @@
-/* Talk-First curriculum: 15 conversation missions, A1 → B2.
+/* Talk-First curriculum: 20 conversation missions, A1 → B2.
    dlg: alternating lines, even index = the other person, odd index = YOU.
    ph : [english, arabic, note]   rp: [prompt, correct, wrong, wrong]   tp: grammar topics (for personal tips) */
 (function(){
@@ -213,6 +213,31 @@ T.data.missions = [
   sp:{ q:"احكِ عن آخر عطلة نهاية أسبوع في ثلاث جمل.", model:"I visited my grandparents on Saturday. We had lunch and played cards. I went home at nine.", frame:["On Saturday I …","Then we …","I went home at …"] } },
 
 /* ---------------- B1 ---------------- */
+{ id:'health', st:'A2', ic:'🩺', en:'At the doctor', ar:'عند الطبيب', goal:'تصف أعراضك وتفهم نصيحة الطبيب وتسأل عن الدواء.', tp:['modal'],
+  dlg:[
+   ["Good morning. What seems to be the problem?","صباح الخير. ما المشكلة؟"],
+   ["I have a headache and a sore throat.","عندي صداع والتهاب في الحلق."],
+   ["How long have you had these symptoms?","منذ متى عندك هذه الأعراض؟"],
+   ["For three days. I also have a fever.","منذ ثلاثة أيام. وعندي حرارة أيضاً."],
+   ["Let me check your temperature. Are you allergic to any medicine?","دعني أقيس حرارتك. هل عندك حساسية من أي دواء؟"],
+   ["No, I'm not allergic to anything.","لا، ليس عندي حساسية من شيء."],
+   ["You should rest and drink plenty of water. Take this medicine twice a day.","عليك أن ترتاح وتشرب ماءً كثيراً. خذ هذا الدواء مرتين في اليوم."],
+   ["Thank you, doctor. How long should I stay at home?","شكراً يا دكتور. كم يوماً يجب أن أبقى في البيت؟"]],
+  ph:[
+   ["I have a headache.","عندي صداع.","نقول have + العَرَض: a headache, a cough, a fever."],
+   ["I don't feel well.","لا أشعر أنني بخير.",""],
+   ["For three days.","منذ ثلاثة أيام.","for + مدة (three days)، وsince + نقطة بداية (Monday)."],
+   ["Are you allergic to any medicine?","هل عندك حساسية من أي دواء؟","allergic to = حساسية من."],
+   ["You should rest and drink water.","عليك أن ترتاح وتشرب ماء.","should لتقديم نصيحة."],
+   ["Twice a day, after meals.","مرتين يومياً بعد الوجبات.","once / twice / three times a day."]],
+  pat:{ t:"should للنصيحة", f:"You should + فعل", ex:[["You should see a doctor.","عليك أن تراجع طبيباً."],["You shouldn't drink cold water.","لا ينبغي أن تشرب ماءً بارداً."],["I should rest today.","يجب أن أرتاح اليوم."]],
+        tip:"بعد should نضع الفعل مجرداً بلا to وبلا s: He should rest. وليس He should to rest. وبعد for نذكر المدة، وبعد since نذكر نقطة البداية." },
+  rp:[
+   ["What seems to be the problem?","I have a headache and a fever.","I am headache and fever.","I have go to the school."],
+   ["How long have you had the cough?","For three days.","Since three days.","I like coffee."],
+   ["Are you allergic to any medicine?","No, I'm not.","No, I don't allergic.","I'm going home."]],
+  sp:{ q:"عندك زكام منذ ثلاثة أيام. اشرح الأعراض للطبيب في ثلاث جمل.", model:"I don't feel well. I have a sore throat and a cough, and I've had them for three days. I also have a fever.", frame:["I don't feel well. I have …","I've had it for … / since …","I also have …"] } },
+
 { id:'travel', st:'B1', ic:'✈️', en:'Airport & hotel', ar:'المطار والفندق', goal:'تنجز إجراءات السفر والإقامة وتسأل بلباقة.', tp:['report'],
   dlg:[
    ["Good morning. May I see your passport, please?","صباح الخير. هل أستطيع رؤية جواز سفرك من فضلك؟"],
@@ -313,6 +338,55 @@ T.data.missions = [
    ["We can replace it today.","That would be great. Thank you.","I bought it yesterday not.","See you on Saturday."]],
   sp:{ q:"منتج اشتريته لا يعمل. اشرح المشكلة بأدب واطلب حلاً.", model:"I'm sorry to bother you, but I bought this headset last week and it doesn't work. Could I get a refund, please? I have the receipt.", frame:["I'm sorry to bother you, but …","It doesn't work / It's broken.","Could I get a refund / replacement?"] } },
 
+{ id:'phone', st:'B1', ic:'📞', en:'On the phone', ar:'على الهاتف', goal:'تطلب شخصاً وتترك رسالة وتطلب الإعادة دون ارتباك.', tp:['modal'],
+  dlg:[
+   ["Hello, Greenfield Language School. How can I help you?","مرحباً، مدرسة غرينفيلد للغات. كيف أساعدك؟"],
+   ["Hello, could I speak to Ms. Clark, please?","مرحباً، هل يمكنني التحدث مع السيدة كلارك من فضلك؟"],
+   ["I'm afraid she's in a meeting right now. Can I take a message?","للأسف هي في اجتماع الآن. هل أسجّل لها رسالة؟"],
+   ["Yes, please. Could you ask her to call me back? My number is five five five, one two three four.","نعم من فضلك. هل يمكنك أن تطلب منها أن تتصل بي؟ رقمي خمسة خمسة خمسة، واحد اثنان ثلاثة أربعة."],
+   ["Sure. Could I have your name, please?","بالتأكيد. هل يمكنني معرفة اسمك من فضلك؟"],
+   ["It's Omar Haddad. That's H, A, D, D, A, D.","اسمي عمر حداد. ويُكتب بالحروف: H A D D A D."],
+   ["Thank you, Mr. Haddad. I'll pass on the message.","شكراً يا سيد حداد. سأبلّغها الرسالة."],
+   ["Thanks a lot. Goodbye.","شكراً جزيلاً. مع السلامة."]],
+  ph:[
+   ["Could I speak to Ms. Clark, please?","هل يمكنني التحدث مع السيدة كلارك من فضلك؟",""],
+   ["I'm afraid she's not available.","للأسف هي غير متاحة.","I'm afraid = للأسف (بأدب)."],
+   ["Can I take a message?","هل أسجّل لها رسالة؟","يقولها من يردّ على الهاتف."],
+   ["Could you ask her to call me back?","هل يمكنك أن تطلب منها أن تتصل بي؟","ask someone to + فعل."],
+   ["Could you repeat that, please?","هل يمكنك أن تعيد ذلك من فضلك؟","مفيدة جداً عندما لا تفهم."],
+   ["Could you speak more slowly?","هل يمكنك أن تتكلم ببطء أكثر؟",""]],
+  pat:{ t:"ask / tell + شخص + to + فعل", f:"ask someone to + فعل", ex:[["Please ask him to call me.","من فضلك اطلب منه أن يتصل بي."],["She told me to wait.","قالت لي أن أنتظر."],["Could you ask her to send the file?","هل يمكنك أن تطلب منها إرسال الملف؟"]],
+        tip:"بعد ask أو tell نذكر الشخص ثم to ثم الفعل. وللنفي نضع not قبل to: Ask him not to be late." },
+  rp:[
+   ["Hello, Greenfield School. How can I help you?","Could I speak to Ms. Clark, please?","I speak to Ms. Clark, yes.","Yesterday I called to Ms. Clark."],
+   ["I'm afraid she's in a meeting. Can I take a message?","Yes, could you ask her to call me back?","Yes, ask her calling me back.","No, I'm in a meeting yesterday."],
+   ["Could I have your name, please?","It's Omar Haddad.","I am Omar Haddad is.","My name it's called."]],
+  sp:{ q:"اتصلت بمكتب وصاحبك غير موجود. اطلب ترك رسالة واطلب منه أن يتصل بك.", model:"Hello, could I speak to Mr. Ali, please? Oh, he isn't there. Could you ask him to call me back? My name is Omar and my number is five five five, one two three four.", frame:["Could I speak to …, please?","Could you ask him / her to …?","My name is … and my number is …"] } },
+{ id:'housing', st:'B1', ic:'🏠', en:'Finding a place to live', ar:'البحث عن سكن', goal:'تسأل عن الإيجار والفواتير والعقد وتقرر بثقة.', tp:['modal'],
+  dlg:[
+   ["Hi, thanks for coming. This is the flat. It has two bedrooms and a small balcony.","أهلاً، شكراً لقدومك. هذه هي الشقة. فيها غرفتا نوم وشرفة صغيرة."],
+   ["It's very bright. How much is the rent per month?","إنها مضيئة جداً. كم الإيجار الشهري؟"],
+   ["It's six hundred dollars, and the bills are not included.","ستمئة دولار، والفواتير غير مشمولة."],
+   ["Is it close to public transport? I don't have a car.","هل هي قريبة من المواصلات العامة؟ ليس عندي سيارة."],
+   ["Yes, the bus stop is two minutes from here, and the university is twenty minutes away.","نعم، موقف الحافلة على بعد دقيقتين، والجامعة على بعد عشرين دقيقة."],
+   ["That's perfect. Is there a deposit, and how long is the contract?","هذا ممتاز. هل هناك مبلغ تأمين، وكم مدة العقد؟"],
+   ["The deposit is one month's rent, and the contract is for twelve months.","التأمين إيجار شهر واحد، والعقد لمدة اثني عشر شهراً."],
+   ["Great. I'd like to take it. Can I move in next week?","رائع. أريد أن آخذها. هل أستطيع الانتقال الأسبوع القادم؟"]],
+  ph:[
+   ["How much is the rent?","كم الإيجار؟",""],
+   ["Are the bills included?","هل الفواتير مشمولة؟","bills = فواتير الكهرباء والماء والإنترنت."],
+   ["Is it close to public transport?","هل هي قريبة من المواصلات العامة؟",""],
+   ["Is there a deposit?","هل هناك مبلغ تأمين؟","deposit = مبلغ يُدفع مقدّماً ويُسترد."],
+   ["How long is the contract?","كم مدة العقد؟",""],
+   ["I'd like to take it.","أريد أن آخذها.","I'd like = أودّ (أكثر لباقة من I want)."]],
+  pat:{ t:"I'd like (to) للطلب المهذّب", f:"I'd like to + فعل / I'd like + اسم", ex:[["I'd like to see the flat.","أودّ أن أرى الشقة."],["I'd like a room with a window.","أودّ غرفة فيها نافذة."],["I'd like to move in next week.","أودّ الانتقال الأسبوع القادم."]],
+        tip:"I'd = I would. هذه أكثر لباقة من I want عند الإيجار والفنادق والمقابلات." },
+  rp:[
+   ["How can I help you?","I'd like to see the flat, please.","I like see the flat yesterday.","I'm see the flat is."],
+   ["The rent is six hundred dollars a month.","Are the bills included?","Is the bills include?","I am six hundred dollars."],
+   ["The contract is for twelve months.","That's fine. I'd like to take it.","That's fine. I'd like take it.","I like twelve months yesterday."]],
+  sp:{ q:"أنت تزور شقة للإيجار. اسأل عن الإيجار والفواتير والمواصلات.", model:"Hello, I'd like to see the flat. How much is the rent? Are the bills included? And is it close to public transport?", frame:["I'd like to see …","How much is …? Are … included?","Is it close to …?"] } },
+
 /* ---------------- B2 ---------------- */
 { id:'interview', st:'B2', ic:'🎓', en:'Study & work interviews', ar:'مقابلات الدراسة والعمل', goal:'تقدّم نفسك ونقاط قوتك بوضوح في مقابلة.', tp:['tense'],
   dlg:[
@@ -387,7 +461,55 @@ T.data.missions = [
    ["Should I accept the offer?","If I were you, I'd accept it.","If I was you, I will to accept.","I accepting it yesterday."],
    ["What would you do if you had a million dollars?","I'd travel around the world.","I will travelled around the world.","I travel if I have it never."],
    ["I wish I had more free time.","Me too. If I had more time, I'd learn the piano.","Me too. If I would have more time, I learn piano.","I'm going to learn the piano yesterday."]],
-  sp:{ q:"في 45 ثانية: ماذا ستغيّر في مدينتك لو استطعت تغيير شيء واحد؟", model:"If I could change one thing about my city, I would improve public transport. If there were more buses, people would spend less time in traffic. I wish the city had more green spaces too.", frame:["If I could change …, I would …","If there were …, people would …","I wish …"] } }
+  sp:{ q:"في 45 ثانية: ماذا ستغيّر في مدينتك لو استطعت تغيير شيء واحد؟", model:"If I could change one thing about my city, I would improve public transport. If there were more buses, people would spend less time in traffic. I wish the city had more green spaces too.", frame:["If I could change …, I would …","If there were …, people would …","I wish …"] } },
+{ id:'campus', st:'B2', ic:'🏫', en:'Talking to your professor', ar:'الحديث مع الأستاذ', goal:'تطلب تمديداً أو توضيحاً من أستاذك بلباقة وثقة.', tp:['modal'],
+  dlg:[
+   ["Come in, Omar. What can I do for you?","تفضّل يا عمر. كيف أستطيع مساعدتك؟"],
+   ["Thank you for seeing me, Professor. I wanted to ask about the essay deadline.","شكراً لاستقبالك لي يا أستاذ. أردت أن أسأل عن موعد تسليم المقال."],
+   ["Is there a problem?","هل هناك مشكلة؟"],
+   ["I've been ill for a week, so I haven't finished the research. Would it be possible to have a short extension?","كنت مريضاً أسبوعاً، فلم أنهِ البحث. هل من الممكن الحصول على تمديد قصير؟"],
+   ["I see. How much more time do you need?","أفهم. كم من الوقت تحتاج بعد؟"],
+   ["Three more days would be enough. I can send you my outline today to show my progress.","ثلاثة أيام إضافية تكفي. أستطيع إرسال مخططي اليوم لأريك تقدّمي."],
+   ["That sounds reasonable. Send me the outline, and you can submit the essay on Friday.","هذا معقول. أرسل لي المخطط، وسلّم المقال يوم الجمعة."],
+   ["Thank you so much. I really appreciate your flexibility.","شكراً جزيلاً. أقدّر مرونتك حقاً."]],
+  ph:[
+   ["Thank you for seeing me.","شكراً لاستقبالك لي.","تقال في بداية لقاء مع شخص مشغول."],
+   ["I wanted to ask about the deadline.","أردت أن أسأل عن موعد التسليم.","wanted بالماضي أكثر تهذيباً من want."],
+   ["Would it be possible to have an extension?","هل من الممكن الحصول على تمديد؟","extension = تمديد المهلة."],
+   ["I've been ill for a week.","كنت مريضاً أسبوعاً.","been + for: بدأ في الماضي وأثره مستمر."],
+   ["I can send you my outline today.","أستطيع إرسال مخططي اليوم.","outline = مخطط أولي."],
+   ["I really appreciate your flexibility.","أقدّر مرونتك حقاً.",""]],
+  pat:{ t:"طلب مخفَّف ومهذّب", f:"I was wondering if… / Would it be possible to…? / Would you mind + ing?", ex:[["I was wondering if I could submit it on Friday.","كنت أتساءل إن كان بإمكاني تسليمه يوم الجمعة."],["Would it be possible to meet tomorrow?","هل من الممكن أن نلتقي غداً؟"],["Would you mind reading my outline?","هل تمانع أن تقرأ مخططي؟"]],
+        tip:"مع الأساتذة والمدراء نخفّف الطلب. بعد Would you mind نستخدم الفعل مع ing، وبعد Would it be possible نستخدم to + فعل." },
+  rp:[
+   ["What can I do for you?","I wanted to ask about the deadline.","I want ask about the deadline yesterday.","I asked the deadline is."],
+   ["How much more time do you need?","Three more days would be enough.","Enough three days more.","I need three days ago."],
+   ["You can submit it on Friday.","Thank you. I really appreciate it.","Thank you. I appreciating it.","Friday I submitted it tomorrow."]],
+  sp:{ q:"اطلب من أستاذك تمديداً لتسليم بحث بسبب المرض، بلباقة وبثلاث جمل.", model:"Thank you for seeing me, Professor. I've been ill for a week, so I haven't finished my essay. Would it be possible to have a short extension?", frame:["Thank you for seeing me. I wanted to ask about …","I've been … so I haven't …","Would it be possible to …?"] } },
+{ id:'present', st:'B2', ic:'🎤', en:'Giving a short presentation', ar:'تقديم عرض قصير', goal:'تفتتح عرضاً وتنظّم أفكارك وتجيب عن سؤال بثقة.', tp:['tense'],
+  dlg:[
+   ["Whenever you're ready, Omar.","متى ما كنت جاهزاً يا عمر."],
+   ["Good morning, everyone. Today I'm going to talk about renewable energy.","صباح الخير للجميع. سأتحدث اليوم عن الطاقة المتجددة."],
+   ["Great topic. How is your talk organised?","موضوع رائع. كيف نظّمت عرضك؟"],
+   ["First, I'll explain the problem. Then I'll show some data, and finally I'll suggest two solutions.","أولاً سأشرح المشكلة. ثم أعرض بعض البيانات، وأخيراً أقترح حلّين."],
+   ["Please go ahead. We're listening.","تفضّل بالبدء. نحن نستمع."],
+   ["As you can see on this slide, solar power has grown by sixty percent in five years.","كما ترون في هذه الشريحة، نما استخدام الطاقة الشمسية بنسبة ستين بالمئة في خمس سنوات."],
+   ["Thank you. That was interesting. Why has it grown so quickly?","شكراً. كان ذلك مثيراً. لماذا نما بهذه السرعة؟"],
+   ["Good question. The main reason is that the cost has dropped, so more people can afford it.","سؤال جيد. السبب الرئيسي أن التكلفة انخفضت، فصار بإمكان ناس أكثر تحمّلها."]],
+  ph:[
+   ["Today I'm going to talk about…","اليوم سأتحدث عن…","افتتاح كلاسيكي لأي عرض."],
+   ["First, … Then, … Finally, …","أولاً… ثم… وأخيراً…","روابط التسلسل (signposting)."],
+   ["As you can see on this slide…","كما ترون في هذه الشريحة…",""],
+   ["The main reason is that…","السبب الرئيسي هو أن…",""],
+   ["Good question.","سؤال جيد.","تمنحك ثانيتين للتفكير قبل الإجابة."],
+   ["To sum up, …","باختصار…","تُقال في الخاتمة."]],
+  pat:{ t:"روابط التنظيم (Signposting)", f:"First, … / Then, … / Finally, … / To sum up, …", ex:[["First, I'll explain the problem.","أولاً، سأشرح المشكلة."],["Then I'll show some data.","ثم سأعرض بعض البيانات."],["To sum up, solar power is cheaper than before.","باختصار، الطاقة الشمسية أرخص من قبل."]],
+        tip:"المستمع يحتاج خريطة. أعلن خطة العرض في البداية وأعطِ كل جزء كلمة ربط واضحة. هذا يرفع درجتك في التنظيم والتماسك في IELTS وTOEFL Speaking." },
+  rp:[
+   ["Whenever you're ready.","Good morning, everyone. Today I'm going to talk about energy.","Good morning. Today I talk about energy yesterday.","I am going talk energy to you."],
+   ["How is your talk organised?","First, I'll explain the problem. Then I'll suggest solutions.","First I explained, then I will suggesting.","Organised is my talk first."],
+   ["Why has it grown so quickly?","Good question. The main reason is that the cost has dropped.","Good question. The reason main is cost dropped.","Because yesterday I am dropped."]],
+  sp:{ q:"قدّم موضوعاً من اختيارك بثلاث جمل: أعلن الموضوع، ثم خطة العرض، ثم أول نقطة.", model:"Good morning, everyone. Today I'm going to talk about the benefits of reading. First, I'll explain how reading improves vocabulary. Then I'll give two examples.", frame:["Today I'm going to talk about …","First, I'll … Then, I'll …","As you can see / For example, …"] } }
 ];
 
 /* normalise phrases into items and register them for spaced repetition */

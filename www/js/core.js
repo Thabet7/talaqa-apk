@@ -391,6 +391,7 @@ ai.err = e => {
   if(c==='rate_limited') return 'وصلت للحد المجاني المؤقت. جرّب بعد دقيقة (الحصة اليومية تتجدد كل يوم).';
   if(c==='not_granted') return 'لم تُمنح صلاحية المعلّم الذكي لهذه الصفحة.';
   if(c==='bad_key') return 'مفتاح الذكاء الاصطناعي غير صالح أو غير مفعّل. راجع «المعلّم الذكي» في تقدّمي.';
+  if(c==='key_type') return 'Google رفضت نوع هذا المفتاح. أنشئ مفتاحاً جديداً من AI Studio (Create API key) في مشروع جديد ثم جرّبه.';
   if(c==='offline') return 'لا يوجد اتصال بالإنترنت. المعلّم الذكي يحتاج إنترنت.';
   if(c==='unavailable') return 'المعلّم الذكي غير متاح هنا.';
   return 'تعذّر الاتصال بالمعلّم الذكي الآن. جرّب مرة ثانية.';
@@ -410,7 +411,7 @@ async function gHttp(method, path, body){
     return { status:r.status, data:d };
   }catch(e){ throw {code: navigator.onLine===false ? 'offline' : 'network'}; }
 }
-const gErr = r => ({ code: r.status===429 ? 'rate_limited' : (r.status===400||r.status===401||r.status===403) ? 'bad_key' : r.status===404 ? 'model' : 'unavailable', status:r.status, msg:(r.data&&r.data.error&&r.data.error.message)||'' });
+const gErr = r => ({ code: /ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(JSON.stringify(r.data||'')) ? 'key_type' : r.status===429 ? 'rate_limited' : (r.status===400||r.status===401||r.status===403) ? 'bad_key' : r.status===404 ? 'model' : 'unavailable', status:r.status, msg:(r.data&&r.data.error&&r.data.error.message)||'' });
 // newest stable Flash-Lite (largest free quota), else newest Flash; model names change over time so we ask the API what this key can use
 async function gPick(force){
   let m = !force && ai.model(); if(m) return m;

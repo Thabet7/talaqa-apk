@@ -14,7 +14,7 @@ const B = [
  ['placement','🎯','عرفت مستواي','أكمل اختبار تحديد المستوى',25,()=>[T.S.placement?1:0,1]],
  ['m1','💬','أول مهمة','أكمل مهمة محادثة كاملة',20,()=>[doneM(),1]],
  ['m5','🗣️','متحدّث','أكمل 5 مهام',60,()=>[doneM(),5]],
- ['m15','👑','ملك الطلاقة','أكمل المهام الـ15 كلها',250,()=>[doneM(),15]],
+ ['mall','👑','ملك الطلاقة','أكمل كل مهام المحادثة',300,()=>[doneM(),T.data.missions.length]],
  ['s3','🔥','ثلاثة أيام','سلسلة 3 أيام',20,()=>[bestStreak(),3]],
  ['s7','⚡','أسبوع كامل','سلسلة 7 أيام',60,()=>[bestStreak(),7]],
  ['s14','🚀','أسبوعان','سلسلة 14 يوماً',120,()=>[bestStreak(),14]],
@@ -31,7 +31,8 @@ const B = [
  ['combo','🎶','سلسلة صحيحة','10 إجابات صحيحة متتالية',40,()=>[flags().combo10?1:0,1]],
  ['spk','🎤','صوت واثق','3 تدريبات تحدّث في القسم الأكاديمي',60,()=>[ac('speaking'),3]],
  ['wr','✍️','قلم أكاديمي','3 مهام كتابة في القسم الأكاديمي',60,()=>[ac('writing'),3]]
-].map(([id,ic,ar,d,xp,prog])=>({id,ic,ar,d,xp,prog}));
+].concat(T.data.stages.map((g,i)=>['st_'+g.id,['🥉','🥈','🥇','🎓'][i]||'🏅','أنهيت مرحلة '+g.id,'أكمل كل مهام «'+g.ar+'»',[40,60,90,140][i]||60,()=>{ const l=T.data.missions.filter(m=>m.st===g.id); return [l.filter(m=>{ const s=T.S.missions[m.id]; return s&&s.done&&s.done.every(Boolean); }).length,l.length]; }]))
+.map(([id,ic,ar,d,xp,prog])=>({id,ic,ar,d,xp,prog}));
 const queue = []; let timer = 0;
 function check(){
   let any=false;

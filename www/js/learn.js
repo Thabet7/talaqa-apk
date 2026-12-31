@@ -297,17 +297,25 @@ T.routes.learn = () => {
   const cur=learn.current(), nsp=learn.nextSprint(cur), si=learn.startIndex();
   const ms=T.data.missions; const startId=ms[si].id;
   const doneCount=ms.filter(m=>T.S.missions[m.id]&&T.S.missions[m.id].done.every(Boolean)).length;
-  const card=m=>{ const st=T.S.missions[m.id]; const d=st?st.done:[0,0,0];
-    return h('button',{class:'mission'+(m.id===cur.id?' current':''),onclick:()=>T.go('mission',{id:m.id})},
-      h('div',{class:'ico'},m.ic), h('div',{class:'grow'}, h('div',{class:'b'},m.ar), h('div',{class:'sm muted en',dir:'ltr',style:{textAlign:'start'}},m.en),
-        h('div',{class:'pips'}, d.map(x=>h('i',{class:x?'on':''})))),
-      h('div',{class:'col',style:{alignItems:'flex-end',gap:'4px'}}, m.id===startId && !st ? h('span',{class:'tag gold'},'ابدأ من هنا') : null, st&&st.done.every(Boolean)? h('span',{class:'tag good'},'★'.repeat(st.stars)) : null)); };
+  // winding path: one node per mission, no locks. x positions (in %) zigzag down the page.
+  const XS=[50,24,50,76], PITCH=128, NODE=68;
+  const node=(m,i,stDone)=>{ const st=T.S.missions[m.id]; const d=st?st.done:[0,0,0]; const full=d.every(Boolean); const part=d.some(Boolean); const isCur=m.id===cur.id;
+    return h('button',{class:'jnode'+(full?' done':part?' part':'')+(isCur?' current':''),style:{left:XS[i%4]+'%',top:(i*PITCH)+'px'},'aria-label':m.ar+(full?' — مكتملة':''),onclick:()=>T.go('mission',{id:m.id})},
+      h('span',{class:'jc'}, h('span',{class:'ji'},m.ic), full?h('span',{class:'jstar'},'★'.repeat(st.stars||1)):null, isCur?h('span',{class:'jhere'},'هنا'):null),
+      h('span',{class:'jl'},m.ar), h('span',{class:'jp'},d.map(x=>h('i',{class:x?'on':''})))); };
+  const stageBlock=stg=>{ const l=ms.filter(m=>m.st===stg.id); const done=l.filter(m=>{ const s=T.S.missions[m.id]; return s&&s.done&&s.done.every(Boolean); }).length;
+    const H=l.length*PITCH+8; let d='';
+    l.forEach((m,i)=>{ const x=XS[i%4], y=i*PITCH+NODE/2; if(i===0) d+='M'+x+' '+y; else { const px=XS[(i-1)%4], py=(i-1)*PITCH+NODE/2, my=(py+y)/2; d+=' C'+px+' '+my+' '+x+' '+my+' '+x+' '+y; } });
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','jsvg'); svg.setAttribute('viewBox','0 0 100 '+H); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('aria-hidden','true');
+    const pth=document.createElementNS('http://www.w3.org/2000/svg','path'); pth.setAttribute('d',d); pth.setAttribute('fill','none'); pth.setAttribute('vector-effect','non-scaling-stroke'); svg.appendChild(pth);
+    return h('section',{class:'stage'}, h('header',null, h('span',{class:'lvl'},stg.id), h('div',{class:'grow'},h('div',{class:'b'},stg.ar),h('div',{class:'xs muted'},stg.sub)), h('span',{class:'tag'+(done===l.length?' good':''),dir:'ltr'},done+' / '+l.length)),
+      h('div',{class:'jmap',style:{height:H+'px'}}, svg, l.map((m,i)=>node(m,i)))); };
   T.page('learn', h('div',{class:'col gap16'},
     h('div',null, h('h1',null,'رحلة المحادثة'), h('p',{class:'muted'},'كل مهمة = موقف حقيقي. ثلاثة سبرينتات قصيرة (حوالي 3 دقائق لكل واحد). تقدر توقف بعد أي سبرينت. ما في أقفال.')),
     h('div',{class:'card soft col'}, h('div',{class:'kicker'},'تابع من حيث وقفت'), h('div',{class:'row'}, h('div',{style:{fontSize:'2rem'}},cur.ic), h('div',{class:'grow'}, h('div',{class:'b'},cur.ar), h('div',{class:'sm muted'},'السبرينت '+(nsp+1)+': '+SPRINTS[nsp].n))),
       h('button',{class:'btn primary block',onclick:()=>learn.run(cur,nsp)},'ابدأ الآن')),
     h('div',{class:'xs muted'},'أنجزت '+doneCount+' من '+ms.length+' مهمة'),
-    T.data.stages.map(stg=>h('section',{class:'stage'}, h('header',null, h('span',{class:'lvl'},stg.id), h('div',null,h('div',{class:'b'},stg.ar),h('div',{class:'xs muted'},stg.sub))), ms.filter(m=>m.st===stg.id).map(card)))));
+    T.data.stages.map(stageBlock)));
 };
 T.routes.mission = ({id}) => {
   const m=T.mission(id); const st=learn.state(m.id); const nsp=learn.nextSprint(m);

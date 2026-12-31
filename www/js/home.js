@@ -103,14 +103,16 @@ T.routes.home = () => {
 /* ---------- AI tutor setup (free Gemini key) ---------- */
 T.routes.aisetup = () => {
   const hosted = T.ai.provider==='claude';
-  const input = h('input',{class:'field',dir:'ltr',type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'AIza…',value:T.ai.provider==='gemini'?T.ai.key():''});
+  const input = h('input',{class:'field',dir:'ltr',type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'AQ.… أو AIza…',value:T.ai.provider==='gemini'?T.ai.key():''});
   const out = h('div',{class:'hint',style:{display:'none'}});
   const say = (txt, bad) => { out.style.display='block'; out.style.color=bad?'var(--bad)':'var(--good)'; out.textContent=txt; };
   const save = h('button',{class:'btn primary block',onclick:async()=>{
-    const k=input.value.trim(); if(!/^AIza[\w-]{20,}$/.test(k)){ say('المفتاح يبدأ عادة بـ AIza ويكون طويلاً. انسخه كاملاً من Google AI Studio.',true); return; }
+    const k=input.value.replace(/[\s"']/g,''); input.value=k;
+    if(!/^(AIza|AQ\.)/.test(k)){ say('المفتاح يبدأ بـ AQ. أو AIza. انسخه من Google AI Studio.',true); return; }
+    if(!/^[\w.\-~+\/=]{30,}$/.test(k)){ say('المفتاح يبدو ناقصاً. اضغط أيقونة النسخ بجانب المفتاح في AI Studio بدل تحديده يدوياً، ثم الصقه هنا.',true); return; }
     save.disabled=true; save.textContent='جارٍ الاختبار…'; T.ai.setKey(k); await T.ai.init();
     try{ const r=await T.ai.test(); if(r.ok){ say('يعمل! النموذج المستخدم: '+r.model,false); T.sfx('done'); T.confetti(30); } else say('وصل الرد لكنه غير متوقع. جرّب مرة ثانية.',true); }
-    catch(e){ say(T.ai.err(e)+(e&&e.status?' (رمز '+e.status+')':''),true); T.sfx('no'); if(e&&e.code==='bad_key'){ T.ai.setKey(''); await T.ai.init(); } }
+    catch(e){ say(T.ai.err(e)+(e&&e.status?' (رمز '+e.status+')':''),true); T.sfx('no'); if(e&&(e.code==='bad_key'||e.code==='key_type')){ T.ai.setKey(''); await T.ai.init(); } }
     save.disabled=false; save.textContent='احفظ واختبر';
   }},'احفظ واختبر');
   const open = () => { const url='https://aistudio.google.com/apikey'; const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser; try{ if(B) B.open({url}); else window.open(url,'_blank'); }catch(e){} };
