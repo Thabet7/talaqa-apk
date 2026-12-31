@@ -55,6 +55,7 @@ jobs:
           AAPT2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1); "$AAPT2" dump permissions "$APK" | tee permissions.txt || true
           grep -q RECORD_AUDIO permissions.txt
           grep -q POST_NOTIFICATIONS permissions.txt
+          if grep -q SCHEDULE_EXACT_ALARM permissions.txt; then echo 'unexpected exact-alarm permission'; exit 1; fi
           test "$(unzip -l "$APK" | grep -c assets/public/audio/)" -ge 400
           unzip -l "$APK" | grep -c "assets/public/audio/" 
           keytool -printcert -jarfile "$APK" | grep -E "SHA256|Owner" || true

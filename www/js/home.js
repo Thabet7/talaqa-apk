@@ -214,8 +214,36 @@ T.routes.me = () => {
       h('button',{class:'btn secondary',onclick:()=>{ code.value=T.exportCode(); code.select(); try{ navigator.clipboard.writeText(code.value).then(()=>T.toast('نُسخ الرمز'),()=>T.toast('حدّد الرمز وانسخه يدوياً')); }catch(e){ T.toast('حدّد الرمز وانسخه يدوياً'); } }},'إنشاء رمز النسخة الاحتياطية'), code,
       imp, h('button',{class:'btn secondary',onclick:async()=>{ if(!imp.value.trim()) return; if(!await T.confirm('سيستبدل هذا الرمز بياناتك الحالية. تتابع؟','استعادة','danger')) return; if(T.importCode(imp.value)){ T.applyPrefs(); T.toast('تمت الاستعادة'); T.go('home'); } else T.toast('الرمز غير صالح'); }},'استعادة من رمز')),
     grp('عن التطبيق',
+      h('button',{class:'btn secondary',onclick:()=>T.go('privacy')},'🔒 الخصوصية وبياناتي'),
       h('p',{class:'sm'},'«طلاقة» يعتمد منهج «تكلّم أولاً»: مواقف حقيقية، جلسات من 3 دقائق، تكرار متباعد، ونطق بصوتك. بنك الأسئلة والمواد كتبت خصيصاً للتطبيق.'),
       h('p',{class:'sm muted'},'نتائج المستوى وما يقابلها في IELTS وTOEFL تقديرات تعليمية مبنية على إطار CEFR وجداول ETS المنشورة، وليست علامات رسمية. التطبيق مستقل وغير تابع لـ ETS أو IELTS أو أي جامعة.')),
-    h('button',{class:'btn danger block',onclick:async()=>{ if(await T.confirm('سيُحذف كل تقدّمك من هذا الجهاز ولا يمكن التراجع. تأكيد؟','احذف كل شيء','danger')){ T.reset(); T.applyPrefs(); T.toast('تم الحذف'); T.go('welcome'); } }},'حذف كل بياناتي')));
+    h('button',{class:'btn danger block',onclick:async()=>{ if(await T.confirm('سيُحذف كل تقدّمك ومفتاح المعلّم الذكي والتذكيرات من هذا الجهاز ولا يمكن التراجع. تأكيد؟','احذف كل شيء','danger')){ await T.wipe(); T.applyPrefs(); T.toast('تم الحذف'); T.go('welcome'); } }},'حذف كل بياناتي')));
+};
+
+/* Privacy & data: what is stored, what leaves the phone, which permissions, and how to delete it */
+T.wipe = async () => { try{ localStorage.removeItem('talaqa.aikey'); localStorage.removeItem('talaqa.aimodel'); }catch(e){} try{ await T.remind.cancelAll(); }catch(e){} try{ T.tts.stop(); }catch(e){} T.reset(); };
+T.routes.privacy = () => {
+  const item = (t,b) => h('div',{class:'col gap8'},h('div',{class:'b'},t),h('div',{class:'sm'},b));
+  T.page('me', h('div',{class:'col gap16'},
+    h('div',{class:'row'}, h('button',{class:'iconbtn','aria-label':'رجوع',onclick:()=>T.go('me')},T.icon('back')), h('h1',{class:'grow'},'الخصوصية وبياناتي')),
+    h('div',{class:'card soft sm'},'باختصار: تقدّمك وإعداداتك على هاتفك فقط، ولا نملك حساباً ولا خادماً لجمع بياناتك. لا يحفظ التطبيق أي تسجيل صوتي. الأجزاء التي تمرّ عبر خدمات Google مذكورة بوضوح أدناه.'),
+    h('div',{class:'card col'},
+      item('📱 أين تُحفظ بياناتك','التقدّم والنقاط والبطاقات والإعدادات تُحفظ في تخزين التطبيق على هذا الجهاز. لا تُرسل إلى أي مكان. النسخة الاحتياطية رمز تنسخه أنت بنفسك.'),
+      item('🎙️ الميكروفون والتعرّف على نطقك','عند الضغط على الميكروفون يلتقط التطبيق صوتك ليحوّله إلى نص عبر خدمة التعرّف على الكلام في Google الموجودة على هاتفك، وقد يُرسل الصوت إلى خوادم Google لمعالجته. لا يخزّن طلاقة أي تسجيل. الخيار التجريبي «دون إنترنت» يفضّل المعالجة على الهاتف إن كانت حزمة الإنجليزية محمّلة.'),
+      item('🤖 المعلّم الذكي (اختياري)','لا يعمل إلا إذا أضفت مفتاح Gemini الخاص بك. عندها تُرسل نصوصك (المحادثة وتقييم الكتابة والكلام المحوّل إلى نص) إلى Google Gemini. الاستخدام المجاني قد تستخدمه Google لتحسين منتجاتها، فلا تكتب معلومات شخصية حساسة. المفتاح يُحفظ على جهازك فقط ولا يدخل في النسخة الاحتياطية، ويمكنك حذفه في أي وقت.'),
+      item('🔊 صوت النطق','الحوارات مسجّلة مسبقاً داخل التطبيق وتعمل دون إنترنت. أما ردود المعلّم الذكي فتُنطق بمحرك الصوت في أندرويد، وقد يستخدم خدمة Google إذا اخترت صوتاً عالي الجودة يعمل عبر الإنترنت.'),
+      item('🔔 التذكير اليومي','إشعار محلي يُجدوَل على هاتفك ولا يرسل أي بيانات. تُطلب صلاحية الإشعارات فقط عند تفعيله، ويمكن إيقافه في أي وقت.')),
+    h('div',{class:'card col'}, h('h2',null,'الأذونات التي يطلبها التطبيق'),
+      h('ul',{class:'sm',style:{paddingInlineStart:'18px',margin:0,lineHeight:'1.9'}},
+        h('li',null,'الميكروفون: لتدريب النطق والمحادثة الصوتية.'),
+        h('li',null,'الإنترنت: للمعلّم الذكي وللتعرّف على الصوت.'),
+        h('li',null,'الإشعارات: للتذكير اليومي (اختياري).'),
+        h('li',null,'الاهتزاز: لاستجابة اللمس (يمكن إيقافه).'),
+        h('li',null,'التشغيل بعد إعادة تشغيل الهاتف: ليبقى التذكير اليومي فعّالاً.'))),
+    h('div',{class:'card col'}, h('h2',null,'بياناتك بيدك'),
+      h('button',{class:'btn secondary',onclick:()=>T.go('me')},'إنشاء نسخة احتياطية'),
+      T.ai.key()?h('button',{class:'btn secondary',onclick:async()=>{ if(await T.confirm('حذف مفتاح المعلّم الذكي من هذا الجهاز؟','احذف المفتاح','danger')){ T.ai.setKey(''); T.toast('حُذف المفتاح'); T.refresh(); } }},'حذف مفتاح المعلّم الذكي'):null,
+      h('button',{class:'btn danger',onclick:async()=>{ if(await T.confirm('سيُحذف كل تقدّمك ومفتاح المعلّم الذكي والتذكيرات من هذا الجهاز ولا يمكن التراجع. تأكيد؟','احذف كل شيء','danger')){ await T.wipe(); T.applyPrefs(); T.toast('تم الحذف'); T.go('welcome'); } }},'حذف كل بياناتي')),
+    h('div',{class:'xs muted'},'«طلاقة» تطبيق تعليمي مستقل. نتائج المستوى وتقديرات IELTS وTOEFL داخله تقديرية لأغراض التدريب وليست درجات رسمية.')));
 };
 })();
