@@ -233,7 +233,7 @@ clips.play = (text, voice, rate) => new Promise(res=>{
   const fin = ok => { if(done) return; done=true; clearTimeout(to); if(clips.cur && clips.cur.a===a) clips.cur=null; res(ok); };
   const to = setTimeout(()=>fin(false), 90000);
   clips.cur = { a, fin };
-  try{ a.playbackRate = T.clamp((rate||T.S.set.rate||.92)/.92, .55, 1.3); a.preservesPitch=true; a.webkitPreservesPitch=true; a.volume=Math.min(1,.6+vol()*.4); }catch(e){}
+  try{ a.playbackRate = T.clamp((rate||T.S.set.rate||.92)/.95, .55, 1.3); a.preservesPitch=true; a.webkitPreservesPitch=true; a.volume=Math.min(1,.6+vol()*.4); }catch(e){}
   a.onended = () => fin(true);
   a.onerror = () => { clips.bad=(clips.bad||0)+1; fin(false); };
   const p = a.play(); if(p && p.catch) p.catch(()=>fin(false));
@@ -262,13 +262,13 @@ tts.say = (text, o={}) => {
   return synth(text,o);
 };
 const synthNative = (text, o={}) => { const p=nTTS(); tts.nbusy=(tts.nbusy||0)+1; const my=tts.token;
-  const want = T.S.set.nvoice, nv = want && tts._nv && tts._nv.find(x=>x.name===want);
+  const want = T.S.set.nvoice, nv = tts._nv && (want ? tts._nv.find(x=>x.name===want) : tts._nv.find(x=>x.net && /en-US/.test(x.lang)));   // no choice made: prefer a high-quality online voice
   return p.speak(Object.assign({ text, lang:'en-US', rate:o.rate||T.S.set.rate||.92, pitch:o.pitch||1, volume:Math.min(1,.6+vol()*.4), category:'ambient' }, nv?{ voice:nv.i, lang:nv.lang||'en-US' }:{}))
     .then(()=>{ tts.nfails=0; return true; }).catch(()=>{ if(my===tts.token && ++tts.nfails>=2) tts._nbroken=true; return false; })
     .finally(()=>{ tts.nbusy=Math.max(0,(tts.nbusy||1)-1); }); };
 tts.nfails=0;
 tts.native = () => !!nTTS();
-tts.loadNative = async () => { const p=nTTS(); if(!p) return []; if(tts._nv) return tts._nv; try{ const r=await p.getSupportedVoices(); tts._nv=((r&&r.voices)||[]).map((v,i)=>({ i, name:v.name||v.voiceURI, lang:(v.lang||'').replace('_','-') })).filter(v=>/^en/i.test(v.lang)); }catch(e){ tts._nv=[]; } return tts._nv; };
+tts.loadNative = async () => { const p=nTTS(); if(!p) return []; if(tts._nv) return tts._nv; try{ const r=await p.getSupportedVoices(); tts._nv=((r&&r.voices)||[]).map((v,i)=>({ i, name:v.name||v.voiceURI, lang:(v.lang||'').replace('_','-'), net:v.localService===false })).filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(b.net-a.net)||(/en-US/.test(b.lang)-/en-US/.test(a.lang))); }catch(e){ tts._nv=[]; } return tts._nv; };
 setTimeout(()=>{ tts.loadNative(); }, 1500);
 const synth = (text, o={}) => new Promise(res=>{
   if(nativeOK()) return synthNative(text,o).then(res);
@@ -335,7 +335,7 @@ async function nativePerm(P){
   }catch(e){ return false; }
 }
 function startNative(P, o){
-  let finalText='', seg='', stopped=false, ended=false, quick=0, t0=0, lastEvt=0, poll=0, settle=0, hook=null, silent=false, sessions=0;
+  let finalText='', seg='', stopped=false, ended=false, quick=0, t0=0, lastEvt=0, poll=0, settle=0, hook=null, silent=false, sessions=0, online=false;
   const full = () => (finalText+' '+seg).trim();
   const emit = () => { if(!silent && o.onInterim) o.onInterim(full()); };
   const finish = err => { if(ended) return; ended=true; clearInterval(poll); clearTimeout(settle); try{ hook&&hook.remove(); }catch(e){} if(stt.active===api) stt.active=null;
@@ -345,11 +345,11 @@ function startNative(P, o){
   const sessionOver = () => { clearInterval(poll); const wait=()=>{ if(ended) return;
       const quiet = Date.now()-lastEvt; if(quiet<900 && Date.now()-t0<60000){ settle=setTimeout(wait,250); return; }
       if(seg){ finalText=(finalText+' '+seg).trim(); seg=''; quick=0; } else if(Date.now()-t0<2500){ quick++; }
-      if(!stopped && o.continuous && !finalText && sessions>=4) finish(false); else if(!stopped && o.continuous && quick<3) begin(); else if(!stopped && o.continuous) fail('audio'); else finish(false); };
+      if(!stopped && o.continuous && !finalText && sessions>=4) finish(false); else if(!stopped && o.continuous && quick<3) begin(); else if(!stopped && o.continuous) fail('audio'); else if(!stopped && !finalText && sessions<2){ online=true; begin(); } else finish(false); };
     lastEvt=Math.max(lastEvt, Date.now()-300); settle=setTimeout(wait,400); };
   async function begin(){
     if(ended) return; seg=''; t0=Date.now(); lastEvt=t0; sessions++;
-    try{ await P.start({ language:o.lang||'en-US', maxResults:1, partialResults:true, popup:false, preferOffline: T.S.set.offlineStt!==false }); }
+    try{ await P.start({ language:o.lang||'en-US', maxResults:1, partialResults:true, popup:false, preferOffline: !online && T.S.set.offlineStt===true }); }
     catch(e){ const m=String(e&&e.message||e).toLowerCase(); return fail(m.includes('permission')?'not-allowed': m.includes('not available')||m.includes('unavailable')||m.includes('not implemented')?'no-service':'audio'); }
     if(stopped||ended){ try{P.stop();}catch(e){} return sessionOver(); }
     clearInterval(poll); poll=setInterval(async()=>{ try{ const r=await P.isListening(); if(!r.listening && Date.now()-t0>800){ sessionOver(); } }catch(e){} },250);
