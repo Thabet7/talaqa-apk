@@ -1,0 +1,174 @@
+01-01 06:04:19.061  2103  2103 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~GhQw1pSwQyoQjgvjofdvKg==/com.google.android.webview-Kd7U4hBWOrimiZAhQcckQA==/WebViewGoogle.apk): ok
+01-01 06:04:19.078  2103  2170 I chromium: [0101/060419.075697:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 06:04:19.079  2103  2170 I chromium: [0101/060419.079086:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 06:04:19.145   558   590 I ActivityManager: Start proc 2171:com.google.android.webview:webview_service/u0a152 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+01-01 06:04:19.586   558   590 I ActivityManager: Start proc 2194:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.talaqa.english/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 06:04:19.896  2103  2193 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 06:04:20.277  2103  2103 D Capacitor: Starting BridgeActivity
+01-01 06:04:20.300  2103  2103 D Capacitor: Registering plugin instance: CapacitorCookies
+01-01 06:04:20.302  2103  2103 D Capacitor: Registering plugin instance: WebView
+01-01 06:04:20.303  2103  2103 D Capacitor: Registering plugin instance: CapacitorHttp
+01-01 06:04:20.305  2103  2103 D Capacitor: Registering plugin instance: SystemBars
+01-01 06:04:20.306  2103  2103 D Capacitor: Registering plugin instance: SpeechRecognition
+01-01 06:04:20.307  2194  2194 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 06:04:20.307  2103  2103 D Capacitor: Registering plugin instance: TextToSpeech
+01-01 06:04:20.328  2103  2103 D Capacitor: Registering plugin instance: App
+01-01 06:04:20.337  2103  2103 D Capacitor: Registering plugin instance: Browser
+01-01 06:04:20.339  2103  2103 D Capacitor: Registering plugin instance: Haptics
+01-01 06:04:20.342  2103  2103 D Capacitor: Registering plugin instance: LocalNotifications
+01-01 06:04:20.415  2103  2103 W Capacitor: Unable to read file at path public/plugins
+01-01 06:04:20.489  2103  2103 D Capacitor: Loading app at https://localhost
+01-01 06:04:20.550  2103  2103 D Capacitor: App started
+01-01 06:04:20.560  2103  2103 D Capacitor/AppPlugin: Firing change: true
+01-01 06:04:20.560  2103  2103 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+01-01 06:04:20.560  2103  2103 D Capacitor/AppPlugin: No listeners found for event appStateChange
+01-01 06:04:20.576  2103  2103 D Capacitor: App resumed
+01-01 06:04:20.596   558   590 I ActivityManager: Start proc 2280:com.android.chrome/u0a145 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+01-01 06:04:20.669  2103  2195 D Capacitor: Handling local request: https://localhost/
+01-01 06:04:20.826  2194  2265 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 06:04:20.846  2194  2265 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 06:04:21.004  2103  2195 D Capacitor: Handling local request: https://localhost/css/fonts.css
+01-01 06:04:21.006  2103  2196 D Capacitor: Handling local request: https://localhost/css/app.css
+01-01 06:04:21.015  2103  2197 D Capacitor: Handling local request: https://localhost/js/core.js
+01-01 06:04:21.017  2103  2200 D Capacitor: Handling local request: https://localhost/js/data-placement.js
+01-01 06:04:21.018  2103  2250 D Capacitor: Handling local request: https://localhost/js/data-missions.js
+01-01 06:04:21.209  2194  2265 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 06:04:21.516  2103  2103 I Capacitor/SpeechRecognition: Instantiated SpeechRecognizer in load()
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/data-academy.js
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/placement.js
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/learn.js
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/review.js
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/talk.js
+01-01 06:04:21.965  2103  2200 D Capacitor: Handling local request: https://localhost/js/academy.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/rewards.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/shop.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/remind.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/plan.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/mock.js
+01-01 06:04:21.966  2103  2200 D Capacitor: Handling local request: https://localhost/js/extra.js
+01-01 06:04:21.967  2103  2200 D Capacitor: Handling local request: https://localhost/js/home.js
+01-01 06:04:21.967  2103  2200 D Capacitor: Handling local request: https://localhost/js/main.js
+01-01 06:04:22.085  2103  2196 D Capacitor: Handling local request: https://localhost/audio/manifest.json
+01-01 06:04:22.111  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:22.118  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423068, pluginId: TextToSpeech, methodName: stop
+01-01 06:04:22.119  2103  2103 V Capacitor: callback: 50423068, pluginId: TextToSpeech, methodName: stop, methodData: {}
+01-01 06:04:22.120  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:22.120  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423069, pluginId: App, methodName: addListener
+01-01 06:04:22.123  2103  2103 V Capacitor: callback: 50423069, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+01-01 06:04:22.131  2103  2196 D Capacitor: Handling local request: https://localhost/css/fonts/readex-pro-arabic-wght-normal.woff2
+01-01 06:04:22.153  2103  2195 D Capacitor: Handling local request: https://localhost/css/fonts/readex-pro-latin-wght-normal.woff2
+01-01 06:04:22.630  1224  1626 W .gms.persistent: Verification of org.chromium.net.ExperimentalBidirectionalStream org.chromium.net.impl.CronetUrlRequestContext.a(java.lang.String, org.chromium.net.BidirectionalStream$Callback, java.util.concurrent.Executor, java.lang.String, java.util.List, int, boolean, java.util.Collection, boolean, int, boolean, int, long) took 333.966ms (191.64 bytecodes/s) (4680B approximate peak alloc)
+01-01 06:04:22.893  2280  2481 D nativeloader: Load /data/app/~~IalDjjITgWVIugPWJLbtsw==/com.android.chrome-f0GvKtr1zJcLqe2TUN2AiQ==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~IalDjjITgWVIugPWJLbtsw==/com.android.chrome-f0GvKtr1zJcLqe2TUN2AiQ==/Chrome.apk): ok
+01-01 06:04:24.130  1224  2497 W chromium: [0101/060423.931986:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 06:04:24.225  1224  2102 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+01-01 06:04:24.500  2194  2265 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+01-01 06:04:24.506  2194  2265 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+01-01 06:04:24.509  2194  2265 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+01-01 06:04:24.510  2194  2265 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+01-01 06:04:24.518  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:24.577  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:24.578  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423070, pluginId: TextToSpeech, methodName: getSupportedVoices
+01-01 06:04:24.578  2103  2103 V Capacitor: callback: 50423070, pluginId: TextToSpeech, methodName: getSupportedVoices, methodData: {}
+01-01 06:04:25.730  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: {"voices":[{"voiceURI":"ar-language","name":"Arabic ","lang":"ar","localService":true,"default":false},{"voiceURI":"ar-xa-x-arc-local","name":"Arabic ","lang":"ar","localService":true,"default":false},{"voiceURI":"ar-xa-x-arc-network","name":"Arabic ","lang":"ar","localService":false,"default":false},{"voiceURI":"ar-xa-x-ard-local","name":"Arabic ","lang":"ar","localService":true,"default":false},{"voiceURI":"ar-xa-x-ard-network","name":"Arabic ","lang":"ar","localService":false,"default":false},{"voiceURI":"ar-xa-x-are-local","name":"Arabic ","lang":"ar","localService":true,"default":false},{"voiceURI":"ar-xa-x-are-network","name":"Arabic ","lang":"ar","localService":false,"default":false},{"voiceURI":"ar-xa-x-arz-local","name":"Arabic ","lang":"ar","localService":true,"default":false},{"voiceURI":"ar-xa-x-arz-network","name":"Arabic ","lang":"ar","localService":false,"default":false},{"voiceURI":"bg-bg-language","name":"Bulgarian Bulgaria","lang":"bg-BG","localService":true,"default":false},{"voiceURI":"bg-bg-x-ifk-local","name":"Bulgarian Bulgaria","lang":"bg-BG","localService":true,"default":false},{"voiceURI":"bg-bg-x-ifk-network","name":"Bulgarian Bulgaria","lang":"bg-BG","localService":false,"default":false},{"voiceURI":"bn-BD-language","name":"Bangla Bangladesh","lang":"bn-BD","localService":true,"default":false},{"voiceURI":"bn-IN-language","name":"Bangla India","lang":"bn-IN","localService":true,"default":false},{"voiceURI":"bn-bd-x-ban-local","name":"Bangla Bangladesh","lang":"bn-BD","localService":true,"default":false},{"voiceURI":"bn-bd-x-ban-network","name":"Bangla Bangladesh","lang":"bn-BD","localService":false,"default":false},{"voiceURI":"bn-in-x-bin-local","name":"Bangla India","lang":"bn-IN","localService":true,"default":false},{"voiceURI":"bn-in-x-bin-network","name":"Bangla India","lang":"bn-IN","localService":false,"default":false},{"voiceURI":"bn-in-x-bnf-local","name":"Bangla India","lang":"bn-IN","localService":true,"default":false},{"voiceURI":"bn-in-x-bnf-network","name":"Bangla India","lang":"bn-IN","localService":false,"default":false},{"voiceURI":"bn-in-x-bnm-local","name":"Bangla India","lang":"bn-IN","localService":true,"default":false},{"voiceURI":"bn-in-x-bnm-network","name":"Bangla India","lang":"bn-IN","localService":false,"default":false},{"voiceURI":"bn-in-x-bnx-local","name":"Bangla India","lang":"bn-IN","localService":true,"default":false},{"voiceURI":"bn-in-x-bnx-network","name":"Bangla India","lang":"bn-IN","localService":false,"default":false},{"voiceURI":"bs-ba-language","name":"Bosnian Bosnia & Herzegovina","lang":"bs-BA","localService":true,"default":false},{"voiceURI":"bs-ba-x-bsm-local","name":"Bosnian Bosnia & Herzegovina","lang":"bs-BA","localService":true,"default":false},{"voiceURI":"bs-ba-x-bsm-network","name":"Bosnian Bosnia & Herzegovina","lang":"bs-BA","localService":false,"default":false},{"voiceURI":"ca-ES-language","name":"Catalan Spain","lang":"ca-ES","localService":true,"default":false},{"voiceURI":"ca-es-x-caf-local","name":"Catalan Spain","lang":"ca-ES","localService":true,"default":false},{"voiceURI":"ca-es-x-caf-network","name":"Catalan Spain","lang":"ca-ES","localService":false,"default":false},{"voiceURI":"cmn-cn-x-ccc-local","name":"Chinese China","lang":"zh-CN","localService":true,"default":false},{"voiceURI":"cmn-cn-x-ccc-network","name":"Chinese China","lang":"zh-CN","localService":false,"default":false},{"voiceURI":"cmn-cn-x-ccd-local","name":"Chinese China","lang":"zh-CN","localService":true,"default":false},{"voiceURI":"cmn-cn-x-ccd-network","name":"Chinese China","lang":"zh-CN","localService":false,"default":false},{"voiceURI":"cmn-cn-x-cce-local","name":"Chinese China","lang":"zh-CN","localService":true,"default":false},{"voiceURI":"cmn-cn-x-cce-network","name":"Chinese China","lang":"zh-CN","localService":false,"default":false},{"voiceURI":"cmn-cn-x-ssa-local","name":"Chinese China","lang":"zh-CN","localService":true,"default":false},{"voiceURI":"cmn-cn-x-ssa-network","name
+01-01 06:04:26.405  1619  2678 W chromium: [0101/060426.405899:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 06:04:26.405  1619  2678 W chromium: 
+01-01 06:04:27.103   558   590 I ActivityManager: Start proc 2743:com.google.android.webview:webview_apk/u0a152 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+01-01 06:04:27.905   558   653 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{ac80954 #u0a152/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10152 NET READY}
+01-01 06:04:28.052  2743  2804 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+01-01 06:04:28.554  1619  1873 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~GhQw1pSwQyoQjgvjofdvKg==/com.google.android.webview-Kd7U4hBWOrimiZAhQcckQA==/WebViewGoogle.apk): ok
+01-01 06:04:28.719  1619  2849 W chromium: [0101/060428.708461:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 06:04:28.719  1619  2849 W chromium: 
+01-01 06:04:29.013  1619  2855 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 06:04:29.013  1619  2855 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 06:04:29.347   558   590 I ActivityManager: Start proc 2871:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 06:04:29.494  2871  2871 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 06:04:33.081  3105  3105 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 06:04:33.106  3105  3105 I AndroidRuntime: Using default boot image
+01-01 06:04:33.107  3105  3105 I AndroidRuntime: Leaving lock profiling enabled
+01-01 06:04:33.249  3105  3105 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 06:04:33.478  3105  3105 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 06:04:35.129  3105  3105 D AndroidRuntime: Shutting down VM
+01-01 06:04:36.241  2194  2265 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-01 06:04:36.265  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:36.266  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:36.269  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423071, pluginId: Haptics, methodName: impact
+01-01 06:04:36.269  2103  2103 V Capacitor: callback: 50423071, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 06:04:36.269  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423072, pluginId: TextToSpeech, methodName: stop
+01-01 06:04:36.269  2103  2103 V Capacitor: callback: 50423072, pluginId: TextToSpeech, methodName: stop, methodData: {}
+01-01 06:04:36.323  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:36.326  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:41.061  3525  3525 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 06:04:41.118  3525  3525 I AndroidRuntime: Using default boot image
+01-01 06:04:41.118  3525  3525 I AndroidRuntime: Leaving lock profiling enabled
+01-01 06:04:41.471  3525  3525 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 06:04:41.626  3525  3525 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 06:04:42.756  3525  3525 D AndroidRuntime: Shutting down VM
+01-01 06:04:43.717  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:43.717  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423073, pluginId: Haptics, methodName: impact
+01-01 06:04:43.717  2103  2103 V Capacitor: callback: 50423073, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 06:04:43.717  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:43.718  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423074, pluginId: TextToSpeech, methodName: stop
+01-01 06:04:43.718  2103  2103 V Capacitor: callback: 50423074, pluginId: TextToSpeech, methodName: stop, methodData: {}
+01-01 06:04:43.756  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:43.757  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:48.277  3838  3838 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 06:04:48.281  3838  3838 I AndroidRuntime: Using default boot image
+01-01 06:04:48.281  3838  3838 I AndroidRuntime: Leaving lock profiling enabled
+01-01 06:04:48.392  3838  3838 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 06:04:48.447  3838  3838 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 06:04:49.505  3838  3838 D AndroidRuntime: Shutting down VM
+01-01 06:04:50.482  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:50.483  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:50.484  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423075, pluginId: Haptics, methodName: impact
+01-01 06:04:50.484  2103  2103 V Capacitor: callback: 50423075, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 06:04:50.485  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423076, pluginId: TextToSpeech, methodName: stop
+01-01 06:04:50.485  2103  2103 V Capacitor: callback: 50423076, pluginId: TextToSpeech, methodName: stop, methodData: {}
+01-01 06:04:50.525  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:50.526  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:55.237  3991  3991 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 06:04:55.243  3991  3991 I AndroidRuntime: Using default boot image
+01-01 06:04:55.244  3991  3991 I AndroidRuntime: Leaving lock profiling enabled
+01-01 06:04:55.490  3991  3991 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 06:04:55.603  3991  3991 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 06:04:56.831  3991  3991 D AndroidRuntime: Shutting down VM
+01-01 06:04:56.893  1415  3697 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@c23e052
+01-01 06:04:57.171  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.171  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.171  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.171  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.176  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.187  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.188  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 06:04:57.188  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 06:04:57.188  3421  3609 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.188  3421  3609 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 06:04:57.879  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:57.879  2103  2103 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 06:04:57.881  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423077, pluginId: Haptics, methodName: impact
+01-01 06:04:57.881  2103  2103 V Capacitor: callback: 50423077, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 06:04:57.881  2103  2103 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 50423078, pluginId: TextToSpeech, methodName: stop
+01-01 06:04:57.881  2103  2103 V Capacitor: callback: 50423078, pluginId: TextToSpeech, methodName: stop, methodData: {}
+01-01 06:04:57.936  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:57.936  2103  2103 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 06:04:57.981  3421  4043 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@13e19d0
+01-01 06:04:59.979  3421  4043 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@d3c5f0c
+01-01 06:05:02.635  4111  4111 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 06:05:02.641  4111  4111 I AndroidRuntime: Using default boot image
+01-01 06:05:02.641  4111  4111 I AndroidRuntime: Leaving lock profiling enabled
+01-01 06:05:02.887  4111  4111 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 06:05:02.933  4111  4111 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-01 06:05:04.044  4111  4111 D AndroidRuntime: Shutting down VM
