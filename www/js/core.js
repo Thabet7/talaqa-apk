@@ -67,12 +67,12 @@ const DEF = () => ({
   v:1, updated:0, onboarded:false,
   profile:{ name:'', goal:'talk', mins:10, target:'ielts65', testDate:'' },
   placement:null, ptPartial:null,
-  xp:0, spent:0, shop:{ owned:{}, accent:'', avatar:'', mine:[] }, streak:{ n:0, best:0, last:'', freeze:1 }, days:{},
+  plan:null, energy:null, xp:0, spent:0, shop:{ owned:{}, accent:'', avatar:'', mine:[] }, streak:{ n:0, best:0, last:'', freeze:1 }, days:{},
   missions:{}, srs:{},
   academy:{ words:{}, reading:{}, listening:{}, writing:[], speaking:[], tasks:{} },
   talk:{ sessions:0 }, ach:{}, flags:{}, chest:{ date:'', opened:false, total:0 },
   set:{ gloss:'tap', rate:0.92, voice:'', motion:'auto', focus:false, theme:'auto', fs:1, sfx:true, timer:true },
-  daily:{ date:'', review:false, learn:false, talk:false }
+  daily:{ date:'', review:false, learn:false, talk:false, listen:false }
 });
 function merge(base, src){
   if(src==null||typeof src!=='object') return base;
@@ -492,7 +492,7 @@ T.progress = (pct, cls='') => h('div',{class:'track '+cls, role:'progressbar','a
 T.level = xp => { const l=Math.floor(Math.sqrt(xp/60))+1; return { n:l, from:60*(l-1)*(l-1), to:60*l*l }; };
 const LV_NAMES = ['مبتدئ شجاع','مستكشف','متحدّث','راوي قصص','محاور','خطيب','بارع','أستاذ'];
 T.levelName = n => LV_NAMES[Math.min(LV_NAMES.length-1, Math.floor((n-1)/2))];
-T.goalXp = () => ({5:50,10:90,15:140,20:180}[T.S.profile.mins] || 90);
+T.goalXp = () => { const g=({5:50,10:90,15:140,20:180}[T.S.profile.mins] || 90); return (T.energy&&T.energy()!=='normal') ? Math.round(g/2) : g; };
 
 function applyPrefs(){
   const r=document.documentElement, s=T.S.set;
@@ -521,9 +521,10 @@ T.addXp = (n) => { const l0=T.level(T.S.xp).n, g0=T.dayRec().xp>=T.goalXp(); T.S
   if(l1>l0) setTimeout(()=>{ T.sfx('star'); T.confetti(40); T.toast('🎉 ارتقيت إلى المستوى '+l1+': '+T.levelName(l1),3200); },900);
   else if(!g0 && T.dayRec().xp>=T.goalXp()) setTimeout(()=>{ T.sfx('streak'); T.toast('🔥 حققت هدف اليوم! صندوقك جاهز في الرئيسية',3200); },900);
   if(!g0 && T.dayRec().xp>=T.goalXp() && T.rewards) T.rewards.goalReached();
+  if(T.plan) T.plan.check();
   if(T.rewards) setTimeout(T.rewards.check,1200); };
 T.addActivity = (sec, items=0) => { const d=T.dayRec(); d.min += sec/60; d.items += items; T.save(); };
-T.dailyState = () => { const t=T.today(); if(T.S.daily.date!==t) T.S.daily={date:t,review:false,learn:false,talk:false}; return T.S.daily; };
+T.dailyState = () => { const t=T.today(); if(T.S.daily.date!==t) T.S.daily={date:t,review:false,learn:false,talk:false,listen:false}; return T.S.daily; };
 
 /* ---------- SRS (Leitner boxes) ---------- */
 const INT = [0,1,2,4,8,16,32];

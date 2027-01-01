@@ -256,6 +256,7 @@ T.routes.ptresult = (params={}) => {
     h('div',{class:'card col'}, h('h2',null,'ملفك حسب المهارة'), bars,
       missing.length ? h('div',{class:'hint'},'لم نقِس: '+missing.map(k=>SK_AR[k]).join('، ')+'. أعد الاختبار الكامل لنتيجة أدق.') : null,
       (r.flags.writeHeur||r.flags.speakHeur) ? h('div',{class:'xs muted'},'الكتابة والتحدث مقدَّران بمؤشرات آلية بسيطة (طول الجمل، تنوّع المفردات، أدوات الربط) ولا يكشفان الأخطاء النحوية. تقييم المعلّم الذكي أدق، وهو متوفر في تبويب «تحدّث» و«أكاديمي».') : null),
+    (()=>{ if(params.fresh||!T.S.plan){ T.plan.build(); params.fresh=false; } return T.plan.card(true); })(),
     h('div',{class:'card col'}, h('h2',null,'ما يقابله في الاختبارات'),
       h('div',{class:'stats'},
         h('div',{class:'stat'},h('b',{class:'en'},lo+'–'+hi),h('span',null,'IELTS')),

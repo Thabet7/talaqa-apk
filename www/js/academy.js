@@ -119,6 +119,7 @@ T.routes.academy = () => {
     item('🎧','معمل الاستماع','إعلان ومحاضرة ومحادثة جامعية','acad-listening', cnt(ac.listening)+'/'+A.listening.length),
     item('🎤','معمل التحدث','IELTS الأجزاء 1 و2، ومقابلة TOEFL، واستمع وكرّر','acad-speaking', ac.speaking.length? String(ac.speaking.length):''),
     item('✍️','معمل الكتابة','مقال IELTS، نقاش TOEFL، بريد، وتمارين بناء الجملة','acad-writing', ac.writing.length? String(ac.writing.length):''),
+    item('⏱️','محاكاة مصغّرة IELTS / TOEFL','قراءة واستماع وقواعد بمؤقّت صارم، مع تحليل أخطائك حسب نوع السؤال','acad-mock', (ac.mocks&&ac.mocks.length)?String(ac.mocks.length):''),
     item('🧭','دليل الاختبار والخطة الزمنية','مقارنة IELTS وTOEFL، جدول التحويل، ومتى تكون جاهزاً','acad-exam','')));
 };
 

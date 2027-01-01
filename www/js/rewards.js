@@ -31,7 +31,7 @@ const B = [
  ['combo','🎶','سلسلة صحيحة','10 إجابات صحيحة متتالية',40,()=>[flags().combo10?1:0,1]],
  ['spk','🎤','صوت واثق','3 تدريبات تحدّث في القسم الأكاديمي',60,()=>[ac('speaking'),3]],
  ['wr','✍️','قلم أكاديمي','3 مهام كتابة في القسم الأكاديمي',60,()=>[ac('writing'),3]]
-].concat(T.data.stages.map((g,i)=>['st_'+g.id,['🥉','🥈','🥇','🎓','💎'][i]||'🏅','أنهيت مرحلة '+g.id,'أكمل كل مهام «'+g.ar+'»',[40,60,90,140,200][i]||60,()=>{ const l=T.data.missions.filter(m=>m.st===g.id); return [l.filter(m=>{ const s=T.S.missions[m.id]; return s&&s.done&&s.done.every(Boolean); }).length,l.length]; }]))
+].concat(T.data.stages.map((g,i)=>['st_'+g.id,['🥉','🥈','🥇','🎓','💎','👑'][i]||'🏅','أنهيت مرحلة '+g.id,'أكمل كل مهام «'+g.ar+'»',[40,60,90,140,200,260][i]||60,()=>{ const l=T.data.missions.filter(m=>m.st===g.id); return [l.filter(m=>{ const s=T.S.missions[m.id]; return s&&s.done&&s.done.every(Boolean); }).length,l.length]; }]))
 .map(([id,ic,ar,d,xp,prog])=>({id,ic,ar,d,xp,prog}));
 const queue = []; let timer = 0;
 function check(){

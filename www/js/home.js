@@ -80,7 +80,15 @@ T.routes.home = () => {
   if(due>0||d.review) steps.push({t:due>0?'راجع '+due+' بطاقة':'المراجعة اليوم', m:due>0?'حوالي '+Math.max(1,Math.round(due*.25))+' دقيقة':'أحسنت، لا شيء مستحق', done:d.review, fn:()=>due>0?T.review.start():T.go('review')});
   steps.push({t:'سبرينت: '+cur.ar, m:'السبرينت '+(nsp+1)+' من 3 · حوالي 3 دقائق', done:d.learn, fn:()=>T.learn.run(cur,nsp)});
   steps.push({t:'تحدّث 3 دقائق', m:T.ai.on()?'محادثة مع المعلّم الذكي':'ردود ونطق من مهامك', done:d.talk, fn:()=>T.ai.on()?T.go('talk'):T.talk.drill()});
+  const mode=T.energy();
+  if(mode!=='normal'){ steps.length=0;
+    if(mode==='low'){ steps.push({t:'مراجعة سريعة (دقيقتان)', m:'بطاقات قليلة، بدون ضغط', done:d.review, fn:()=>T.review.quick()}); }
+    steps.push({t:'استمع وردّد', m:mode==='audio'?'بدون شاشة تقريباً: استمع وكرّر بصوتك':'جلسة استماع هادئة من مهمتك', done:d.listen, fn:()=>T.go('listen')}); }
   const nextIdx=steps.findIndex(s=>!s.done), allDone=nextIdx<0;
+  const setMode=(m)=>{ T.S.energy={date:T.today(),mode:m}; T.save(); T.refresh(); };
+  const energyRow=h('div',{class:'col',style:{gap:'6px'}}, h('div',{class:'xs muted'},'كيف طاقتك اليوم؟'),
+    h('div',{class:'chips',role:'group','aria-label':'طاقة اليوم'}, [['normal','💪 عادي'],['low','🌿 يوم هادئ'],['audio','🎧 صوت فقط']].map(([k,l])=>h('button',{class:'chip'+(mode===k?' on':''),'aria-pressed':mode===k?'true':'false',onclick:()=>setMode(k)},l))),
+    mode!=='normal'?h('div',{class:'xs muted'},mode==='low'?'هدف اليوم نصف المعتاد. القليل يكفي وسلسلتك محفوظة.':'اليوم بلا كتابة: استماع وترديد فقط. هدف اليوم نصف المعتاد.'):null);
   const part=T.S.ptPartial&&T.S.ptPartial.part;
   T.page('home', h('div',{class:'col gap16'},
     h('div',{class:'hello'}, h('h1',null,((T.S.shop&&T.S.shop.avatar)?T.S.shop.avatar+' ':'')+greet()+(p.name?'، '+p.name:'')), h('div',{class:'muted'},'المستوى '+lv.n+' · '+T.levelName(lv.n))),
@@ -88,11 +96,13 @@ T.routes.home = () => {
       h('div',{class:'row'}, h('div',{class:'ring',style:{'--p':pct}},h('span',null,pct+'%')),
         h('div',{class:'grow'}, h('div',{class:'b'},rec.xp>=goal?'حققت هدف اليوم! '+rec.xp+' نقطة':'هدف اليوم: '+rec.xp+' من '+goal+' نقطة'), h('div',{class:'sm muted'},allDone?'أنجزت خطة اليوم. كل دقيقة إضافية مكسب.':'ابدأ بأصغر خطوة وسيتبعها الباقي.'))),
       h('div',{class:'row sm'}, T.flame(), h('span',null,'سلسلة '+T.S.streak.n+' يوم'), h('span',{class:'muted'},'· أيام راحة مجانية: '+T.S.streak.freeze))),
+    energyRow,
     T.rewards.chestCard(),
+    T.plan.card(),
     T.remind.offerCard(),
     T.shopCard(),
     (!T.S.placement||part) ? h('div',{class:'card goldsoft col'}, h('h3',null,part?'عندك اختبار غير مكتمل':'حدّد مستواك'), h('p',{class:'sm'},part?'تكمل من حيث وقفت.':'اختبار تكيّفي يحدد مستواك ويقدّر ما يقابله في IELTS وTOEFL.'), h('button',{class:'btn primary',onclick:()=>T.go('placement')},part?'أكمل الاختبار':'ابدأ الاختبار')) : null,
-    h('div',{class:'sectitle',style:{margin:'8px 0 0'}},h('h2',null,'خطة اليوم'),h('span',{class:'xs muted'},steps.filter(s=>s.done).length+' / '+steps.length)),
+    h('div',{class:'sectitle',style:{margin:'8px 0 0'}},h('h2',null,'خطة اليوم'),h('span',{class:'xs muted',dir:'ltr'},steps.filter(s=>s.done).length+' / '+steps.length)),
     h('div',{class:'plan'}, steps.map((s,i)=>h('button',{class:'step'+(s.done?' done':(i===nextIdx?' next':'')),onclick:s.fn}, h('div',{class:'num'}, s.done?T.icon('check'):(i+1)), h('div',{class:'grow'},h('div',{class:'b'},s.t),h('div',{class:'meta'},s.m)), i===nextIdx?T.icon('arrow','flip'):null))),
     allDone ? h('div',{class:'card goldsoft center'},'🎉 أنجزت اليوم. استمتع بالراحة، أو خذ جولة إضافية.') : null,
     h('button',{class:'btn secondary block',onclick:()=>T.review.quick()}, T.icon('bolt'),' دقيقتان فقط'),

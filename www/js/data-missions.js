@@ -1,4 +1,4 @@
-/* Talk-First curriculum: 28 conversation missions, A1 → C1.
+/* Talk-First curriculum: 32 conversation missions, A1 → C2.
    dlg: alternating lines, even index = the other person, odd index = YOU.
    ph : [english, arabic, note]   rp: [prompt, correct, wrong, wrong]   tp: grammar topics (for personal tips) */
 (function(){
@@ -7,7 +7,8 @@ T.data.stages = [
   { id:'A2', ar:'الحياة اليومية', sub:'روتينك، الاتجاهات، المواعيد، ما حدث أمس' },
   { id:'B1', ar:'الاستقلال', sub:'السفر، الآراء، الحكايات، حلّ المشاكل' },
   { id:'B2', ar:'الأكاديمي والمهني', sub:'المقابلات، النقاش، الافتراضات' },
-  { id:'C1', ar:'الإتقان المتقدّم', sub:'التفاوض، الاختلاف بأدب، وصف البيانات، الندوات' }
+  { id:'C1', ar:'الإتقان المتقدّم', sub:'التفاوض، الاختلاف بأدب، وصف البيانات، الندوات' },
+  { id:'C2', ar:'الإتقان الكامل', sub:'النبرة، السخرية، التلخيص، الردّ في النقاش' }
 ];
 
 T.data.missions = [
@@ -703,7 +704,107 @@ T.data.missions = [
    ["Do you have any questions?","Yes. What I find unconvincing is the sample size.","Yes. What I find unconvincing it is the sample size.","Yes. I find what unconvincing the sample size is."],
    ["What was wrong with the sample?","Not only was it small, but it was also biased.","Not only it was small, but also biased it was.","Not only was small, but it also bias."],
    ["How should we treat the findings?","Until it is replicated, I would treat them with caution.","Until it replicated, I would treat with caution them.","Until replicating it is, I treat caution them."]],
-  sp:{ q:"انتقد دراسة أو فيلماً أو خطة بجملتين: ما لا يقنعك (What … is …) ثم نقطة إضافية (Not only … but also).", model:"What I find unconvincing is the evidence. Not only was it limited, but it was also collected in only one city.", frame:["What I find unconvincing is …","Not only was/were …, but also …","I would treat … with caution."] } }
+  sp:{ q:"انتقد دراسة أو فيلماً أو خطة بجملتين: ما لا يقنعك (What … is …) ثم نقطة إضافية (Not only … but also).", model:"What I find unconvincing is the evidence. Not only was it limited, but it was also collected in only one city.", frame:["What I find unconvincing is …","Not only was/were …, but also …","I would treat … with caution."] } },
+/* ---------------- C2 ---------------- */
+{ id:'register', st:'C2', ic:'🎩', en:'Choosing the right register', ar:'اختيار النبرة المناسبة (رسمي أو ودّي)', goal:'تطلب طلباً رسمياً بنبرة دقيقة وتستعمل الصيغ الرسمية الحذرة التي يتوقعها الأكاديميون.', tp:['subj'],
+  dlg:[
+   ["Good morning, Dr. Hale's office. How may I help you?","صباح الخير، مكتب الدكتورة هيل. كيف يمكنني مساعدتك؟"],
+   ["Good morning. I was wondering whether it might be possible to request an extension on my essay.","صباح الخير. كنت أتساءل إن كان من الممكن طلب تمديد لموعد مقالتي."],
+   ["I see. The deadline is this Friday. May I ask what the reason is?","فهمت. الموعد النهائي هذا الجمعة. هل لي أن أسأل عن السبب؟"],
+   ["I have been unwell, and I would be grateful if I could submit it by Monday.","كنت مريضاً، وسأكون ممتناً لو تمكنت من تسليمها يوم الإثنين."],
+   ["Dr. Hale insists that all students submit their work on time, unless there are exceptional circumstances.","تصرّ الدكتورة هيل على أن يسلّم جميع الطلاب أعمالهم في الوقت، ما لم تكن هناك ظروف استثنائية."],
+   ["I completely understand. I can provide a medical certificate if that would be helpful.","أتفهّم ذلك تماماً. يمكنني تقديم شهادة طبية إن كان ذلك مفيداً."],
+   ["That would be ideal. It is essential that the certificate be dated this week.","سيكون ذلك مثالياً. من الضروري أن تكون الشهادة مؤرخة في هذا الأسبوع."],
+   ["Of course. I will email it to you this afternoon. Thank you for your understanding.","بالطبع. سأرسلها إليك بالبريد هذا بعد الظهر. شكراً لتفهمك."]],
+  ph:[
+   ["I was wondering whether it might be possible to…","كنت أتساءل إن كان من الممكن…","أرقى من Can I…؟ للطلبات الرسمية."],
+   ["I would be grateful if you could…","سأكون ممتناً لو تمكنت من…","للرسائل الرسمية."],
+   ["Thank you for your understanding.","شكراً لتفهمك.","ختام مهذب."],
+   ["It is essential that he submit it on time.","من الضروري أن يسلّمها في الوقت.","بعد essential وimportant وinsist يأتي الفعل الأساسي بلا s."],
+   ["Would it be acceptable if…?","هل سيكون مقبولاً لو…؟",""],
+   ["Please accept my apologies for the inconvenience.","أرجو قبول اعتذاري عن الإزعاج.","اعتذار رسمي."]],
+  pat:{ t:"النبرة الرسمية وصيغة الـ subjunctive", f:"It is essential / important / vital that + فاعل + الفعل الأساسي (بدون s) — insist / recommend / suggest that + فاعل + الفعل الأساسي", ex:[["It is essential that every student submit the form.","من الضروري أن يسلّم كل طالب النموذج."],["The committee recommends that he be given more time.","توصي اللجنة بمنحه مزيداً من الوقت."],["I suggest that she speak to the director.","أقترح أن تتحدث إلى المديرة."]],
+        tip:"في الإنجليزية الرسمية يأتي الفعل الأساسي بعد essential وimportant وrecommend وinsist لكل الضمائر (that he submit وليس submits). هذا يُظهر دقة لغوية في الكتابة الأكاديمية. وفي البريطانية تسمع أيضاً should + فعل (that he should submit) وهي مقبولة." },
+  rp:[
+   ["Why are you requesting an extension?","I have been unwell, and I would be grateful if I could submit it on Monday.","I have been unwell, and I would grateful if I could submitting it on Monday.","I was unwell, and I will be grateful if I can to submit on Monday."],
+   ["Is a certificate required?","Yes. It is essential that it be dated this week.","Yes. It is essential that it is be dated this week.","Yes. It essential that it dated be this week."],
+   ["How would you ask politely to book a later slot?","I was wondering whether it might be possible to book a later slot.","I was wondering that it might possible to booking a later slot.","I wonder it might be possibly book later slot."]],
+  sp:{ q:"اطلب رسمياً تمديد موعد تسليم بجملتين: اسأل بأدب ثم اذكر ما تطلبه.", model:"I was wondering whether it might be possible to extend the deadline. I would be grateful if I could submit the report on Monday.", frame:["I was wondering whether …","I would be grateful if I could …","It is essential that …"] } },
+
+{ id:'irony', st:'C2', ic:'🎭', en:'Irony, understatement & humour', ar:'السخرية والتقليل المتعمّد وروح الدعابة', goal:'تفهم ما يُقال بين السطور: التقليل المتعمّد، النفي المخفِّف، والردود المازحة.', tp:['idiom'],
+  dlg:[
+   ["So, how did the presentation go?","إذن، كيف سار العرض؟"],
+   ["Well, it could have gone better. The projector died after two minutes.","حسناً، كان يمكن أن يسير أفضل. تعطّل جهاز العرض بعد دقيقتين."],
+   ["Ouch. So you presented without slides?","آه. إذن قدّمت دون شرائح؟"],
+   ["Yes. Not my finest hour, but the client seemed rather amused.","نعم. لم تكن أفضل لحظاتي، لكن العميل بدا مستمتعاً إلى حد ما."],
+   ["Amused is better than angry. Did they say anything?","أن يكون مستمتعاً أفضل من أن يكون غاضباً. هل قالوا شيئاً؟"],
+   ["The director said it was the most memorable pitch she had seen. I'm still not sure it was a compliment.","قالت المديرة إنه أكثر عرض لا يُنسى رأته. ما زلت غير متأكد من أنها كانت مجاملة."],
+   ["Knowing her, it was half a compliment. At least you kept your sense of humour.","بمعرفتي بها، كانت نصف مجاملة. على الأقل حافظت على روح الدعابة."],
+   ["Oh, I had to. It was either laugh or cry. Next time I'm bringing a backup projector.","أوه، كان عليّ ذلك. إمّا أن أضحك أو أبكي. المرة القادمة سأحضر جهاز عرض احتياطياً."]],
+  ph:[
+   ["Not my finest hour.","لم تكن أفضل لحظاتي.","تقليل متعمّد بعد موقف سيئ."],
+   ["It could have gone better.","كان يمكن أن يسير أفضل.","تلطيف: غالباً يعني أنه سار بشكل سيئ."],
+   ["That's not bad at all.","هذا ليس سيئاً على الإطلاق.","غالباً يعني: جيد جداً."],
+   ["I'm not sure that was a compliment.","لست متأكداً أنها كانت مجاملة.","عندما تشكّ في نية كلام قيل لك."],
+   ["I couldn't agree more.","لا يمكنني أن أوافق أكثر.","موافقة قوية جداً."],
+   ["I said it tongue in cheek.","قلتها على سبيل المزاح.","لتوضّح أنك لم تكن جاداً."]],
+  pat:{ t:"التقليل المتعمّد والنفي المخفِّف (understatement)", f:"not + صفة إيجابية = مدح مخفّف — could have + اسم المفعول (gone) = كان يمكن أفضل — rather / quite + صفة = إلى حد ما", ex:[["It wasn't a bad idea.","لم تكن فكرة سيئة. (أي: كانت جيدة)"],["It could have gone better.","كان يمكن أن يسير أفضل. (أي: لم يسر جيداً)"],["He was rather upset.","كان منزعجاً إلى حد ما."]],
+        tip:"الناطقون بالإنجليزية يخففون المدح والنقد: not bad تعني جيد، وcould have gone better تعني أنه كان سيئاً. فهم هذا يمنعك من سوء فهم زملائك ومن سوء تقدير نبرة المحاور في مهام الاستماع، واستعماله باعتدال يجعل كلامك أقرب إلى كلام الناطقين." },
+  rp:[
+   ["How did your presentation go?","It could have gone better. The projector died.","It could has gone better. The projector die.","It could have go better. The projector was die."],
+   ["What did the manager say about your idea?","She said it wasn't a bad idea, so I think she liked it.","She said it wasn't bad an idea, so I think she like it.","She said it not a bad idea, so I think she liked."],
+   ["Did you really want to hold the meeting at midnight?","No, I said it tongue in cheek. It wasn't my finest idea.","No, I said it tongue on cheek. It wasn't finest my idea.","No, I say it tongue in cheek. It not was my finest idea."]],
+  sp:{ q:"صف موقفاً محرجاً حصل لك بتقليل متعمّد ونبرة خفيفة، بجملتين.", model:"The trip could have gone better. We missed the train, and it wasn't exactly my finest hour, but at least we laughed about it.", frame:["It could have gone better.","It wasn't exactly …","at least …"] } },
+
+{ id:'summarise', st:'C2', ic:'🗒️', en:'Summarising a source', ar:'تلخيص مصدر وإعادة صياغته', goal:'تلخّص فكرة نص بكلماتك دون نسخه، وتنسب الرأي لصاحبه بأفعال النقل الدقيقة.', tp:['report'],
+  dlg:[
+   ["Have you read the article on remote work for our essay?","هل قرأت المقال عن العمل عن بُعد من أجل مقالتنا؟"],
+   ["Yes. In essence, the author argues that remote work boosts productivity but weakens teamwork.","نعم. في جوهره، يرى الكاتب أن العمل عن بُعد يرفع الإنتاجية لكنه يُضعف العمل الجماعي."],
+   ["Can you put that in your own words so we don't copy the text?","هل يمكنك قولها بكلماتك الخاصة حتى لا ننسخ النص؟"],
+   ["Sure. To put it another way, people get more done alone, but ideas travel less easily between them.","بالتأكيد. بعبارة أخرى، ينجز الناس أكثر وهم وحدهم، لكن الأفكار تنتقل بينهم بصعوبة أكبر."],
+   ["Does he give any evidence for that?","هل يقدّم أي دليل على ذلك؟"],
+   ["He cites a survey which suggests that three out of four managers noticed fewer new ideas.","يستشهد باستطلاع يشير إلى أن ثلاثة من كل أربعة مديرين لاحظوا أفكاراً جديدة أقل."],
+   ["So what is the gist of his conclusion?","إذن ما خلاصة استنتاجه؟"],
+   ["In a nutshell, he maintains that companies should combine home days and office days.","باختصار، يؤكد أن على الشركات الجمع بين أيام المنزل وأيام المكتب."]],
+  ph:[
+   ["In essence, the author argues that…","في جوهره، يرى الكاتب أن…","افتتاح تلخيص."],
+   ["To put it another way…","بعبارة أخرى…","لإعادة الصياغة."],
+   ["The gist of it is…","خلاصته هي…",""],
+   ["According to the author…","وفقاً للكاتب…","لنسب الفكرة لصاحبها."],
+   ["The study suggests that…","تشير الدراسة إلى أن…","suggests أضعف من proves."],
+   ["In a nutshell…","باختصار…","لجملة ختامية قصيرة."]],
+  pat:{ t:"أفعال النقل في التلخيص", f:"الكاتب + argues / claims / suggests / maintains / points out + that + جملة", ex:[["The author argues that cities need more green space.","يرى الكاتب أن المدن تحتاج إلى مساحات خضراء أكثر."],["The report points out that prices have doubled.","يشير التقرير إلى أن الأسعار تضاعفت."],["The data suggests that sleep affects memory.","تشير البيانات إلى أن النوم يؤثر في الذاكرة."]],
+        tip:"في الكتابة الأكاديمية لا تكرر says: استعمل argues للرأي وpoints out للملاحظة وsuggests للدليل غير القاطع وmaintains للتمسّك بالرأي. هذا التنويع يفيدك في مهام التلخيص بـ IELTS وTOEFL ويحميك من النسخ غير المقصود." },
+  rp:[
+   ["Can you summarise the article in one sentence?","In essence, the author argues that remote work boosts productivity.","In essence, the author argue that remote work boost productivity.","In essence, the author argues remote work that boosts productivity."],
+   ["Did the study prove it?","No. It only suggests that there is a link.","No. It only suggest that is a link.","No. It only suggests there that is link."],
+   ["Can you say that in your own words?","Sure. To put it another way, people work better alone.","Sure. To put it other way, people working better alone.","Sure. To put another it way, people work better by alone."]],
+  sp:{ q:"لخّص فيلماً أو مقالاً عرفته بجملتين باستخدام فعل نقل وعبارة «بعبارة أخرى».", model:"In essence, the author argues that sleep matters more than studying late. To put it another way, rest helps you remember what you learn.", frame:["In essence, the author argues that …","To put it another way, …","In a nutshell, …"] } },
+
+{ id:'rebuttal', st:'C2', ic:'⚖️', en:'Rebuttal in a debate', ar:'الردّ وتفنيد الحجة في النقاش', goal:'تعترف بجزء من حجة خصمك ثم تفنّدها وتختم بخلاصة موزونة.', tp:['link'],
+  dlg:[
+   ["Our motion today is that university education should be free. Please respond to the last speaker.","موضوعنا اليوم أن التعليم الجامعي يجب أن يكون مجانياً. تفضّل بالرد على المتحدث الأخير."],
+   ["Thank you. Granted, free tuition would widen access, but it overlooks who would pay for it.","شكراً. صحيح أن مجانية الرسوم ستوسّع فرص الالتحاق، لكنها تتجاهل من سيدفع تكلفتها."],
+   ["The state would pay. Surely education is a public good?","ستدفع الدولة. أليس التعليم منفعة عامة؟"],
+   ["While it is true that education benefits society, the flaw in that argument is that budgets are limited.","بينما صحيح أن التعليم يفيد المجتمع، فإن الخلل في تلك الحجة أن الميزانيات محدودة."],
+   ["But other countries manage it. Doesn't that prove it works?","لكن دولاً أخرى تنجح في ذلك. ألا يثبت هذا أنه ممكن؟"],
+   ["Not necessarily. Those countries also tax far more heavily, which is a trade-off voters might reject.","ليس بالضرورة. تلك الدول تفرض أيضاً ضرائب أعلى بكثير، وهذه مقايضة قد يرفضها الناخبون."],
+   ["Fair point. So what would you propose instead?","نقطة عادلة. إذن ماذا تقترح بدلاً من ذلك؟"],
+   ["On balance, targeted grants would help the students who need support most without raising taxes sharply.","في المحصلة، المنح الموجّهة ستساعد الطلاب الأكثر حاجة دون رفع الضرائب بشدة."]],
+  ph:[
+   ["Granted, …, but…","صحيح أن …، لكن…","اعتراف جزئي ثم رد."],
+   ["While it is true that…","بينما صحيح أن…",""],
+   ["The flaw in that argument is…","الخلل في تلك الحجة هو…","لتفنيد حجة."],
+   ["Not necessarily.","ليس بالضرورة.","اعتراض مهذب."],
+   ["That is a trade-off.","هذه مقايضة.",""],
+   ["On balance, …","في المحصلة، …","لخلاصة موزونة."]],
+  pat:{ t:"التنازل ثم الرد (concession)", f:"Although / While + حقيقة صحيحة, + حجتك — Granted, …, but … — Despite + اسم أو ‑ing, …", ex:[["Although the plan is cheap, it is risky.","رغم أن الخطة رخيصة، فهي محفوفة بالمخاطر."],["Granted, remote work saves time, but it isolates people.","صحيح أن العمل عن بُعد يوفّر الوقت، لكنه يعزل الناس."],["Despite being popular, the policy has failed.","رغم شعبيتها، فشلت السياسة."]],
+        tip:"الحجة القوية تعترف بنقطة الخصم أولاً (Granted أو While it is true) ثم تنقلب عليها. هذه البنية ترفع درجة التماسك في الكتابة والتحدث، وتجعلك تبدو منصفاً قبل أن تفنّد." },
+  rp:[
+   ["Free tuition would help everyone. Don't you agree?","Granted, it would widen access, but it overlooks the cost.","Granted, it would widen access, but overlooks it the cost.","Grant, it would widen access, but it overlook the cost."],
+   ["Other countries do it, so it must work.","Not necessarily. Those countries also tax more heavily.","Not necessary. Those countries are also tax more heavy.","Not necessarily. Those countries tax also heavier more."],
+   ["What is your final position?","On balance, targeted grants are a better solution.","On the balance, targeted grants is a better solution.","In balance, targeted grants are better a solution."]],
+  sp:{ q:"ردّ على رأي لا توافق عليه: اعترف بنقطة ثم فنّدها بجملتين.", model:"Granted, online classes are convenient, but the flaw in that argument is that many students learn better face to face. On balance, a mix of both is best.", frame:["Granted, …, but …","The flaw in that argument is …","On balance, …"] } }
 ];
 
 

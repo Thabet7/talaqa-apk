@@ -311,3 +311,12 @@ select.field{appearance:auto}
 .stopaudio.on{display:inline-flex}
 .voicebtn{white-space:nowrap}
 .voicebtn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+/* plan + energy */
+.chip.on{background:var(--brand);color:var(--brand-ink,#fff);border-color:var(--brand)}
+button.chip{cursor:pointer;font-family:inherit;color:inherit}
+button.chip.on{color:var(--brand-ink,#fff)}
+.pdots{display:flex;gap:5px;flex-wrap:wrap;direction:ltr}
+.pdots i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}
+.pdots i.on{background:var(--good)}
+.pdots i.cur{box-shadow:0 0 0 2px var(--brand);background:var(--brand-soft)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
