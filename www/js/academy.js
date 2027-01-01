@@ -38,7 +38,7 @@ function qFlow(cfg){
   function show(){
     const q=qs[i]; let done=false; const fbBox=h('div'), bar=h('div',{class:'col gap8'});
     const next = () => { i++; if(i<qs.length) show(); else finish(); };
-    const grade = (ok, correctText) => { if(done) return; done=true; res.push({q,ok,correct:correctText}); T.sfx(ok?'ok':'no');
+    const grade = (ok, correctText) => { if(done) return; done=true; res.push({q,ok,correct:correctText}); if(!ok && cfg.id==='upgrade' && T.errs) T.errs.add({id:'up:'+q.q,q:q.q,o:q.o,a:q.a,why:q.why,topic:'',src:'style'}); T.sfx(ok?'ok':'no');
       fbBox.replaceChildren(h('div',{class:'fb '+(ok?'ok':'no')}, h('div',{class:'b'},ok?'صحيح':'غير صحيح'),
         !ok ? h('div',{style:{color:'var(--ink)'}},'الجواب: ',h('span',{class:'ans en',dir:'ltr'},correctText)) : null,
         q.why ? h('div',{class:'sm',style:{color:'var(--ink)'}},rich(q.why)) : null));
@@ -101,11 +101,11 @@ T.routes.academy = () => {
   const gap = plc ? Math.max(0, tg.ielts-est) : null;
   const ready = plc ? h('div',{class:'card col'},
       h('div',{class:'row between'}, h('h2',null,'جاهزيتك للهدف'), h('span',{class:'tag gold en'},tLabel(tg))),
-      h('div',{class:'row between'}, h('span',{class:'muted'},'تقديرك الحالي'), h('b',{class:'en'},'IELTS ≈ '+T.halfBand(est).toFixed(1)+' · '+plc.cefr)),
+      h('div',{class:'row between'}, h('span',{class:'muted'},'تقديرك الحالي'), h('b',{class:'en',dir:'ltr'},'IELTS '+Math.max(0,T.halfBand(est-0.5)).toFixed(1)+'–'+T.halfBand(est+0.5).toFixed(1)+' · '+plc.cefr)),
       T.progress(100*T.clamp(est/tg.ielts,0,1),'gold'),
       h('div',{class:'sm'}, gap<=0.25 ? 'مستواك التقديري يلامس الهدف. الآن ركّز على أسلوب الاختبار والتوقيت.' : 'الفجوة التقديرية حوالي '+T.halfBand(Math.max(.5,gap)).toFixed(1)+' نقطة IELTS. خطتك الزمنية في «دليل الاختبار».'),
       h('div',{class:'tabs wrap'}, TARGETS.map(t=>h('button',{'aria-pressed':t.id===tg.id,onclick:()=>{ T.S.profile.target=t.id; T.save(); T.refresh(); }}, 'IELTS '+t.ielts.toFixed(1)))),
-      h('div',{class:'xs muted'},'التقدير من اختبار المستوى ('+plc.date+') وهو تقريبي، وليس علامة رسمية.'))
+      h('div',{class:'xs muted'},'تقدير تدريبي من اختبار المستوى ('+plc.date+')، والثقة فيه متوسطة لأنه مبني على عيّنة قصيرة.'), T.disclaimer())
     : h('div',{class:'card goldsoft col'}, h('h2',null,'ابدأ باختبار تحديد المستوى'), h('p',{class:'sm'},'نحتاجه لنقدّر قربك من هدفك في IELTS وTOEFL ونحدد خطتك.'), h('button',{class:'btn primary',onclick:()=>T.go('placement')},'ابدأ الاختبار'));
   const nW=A.words.filter(w=>T.S.srs[w.id]).length;
   const cnt = o => Object.keys(o).length;
@@ -113,6 +113,9 @@ T.routes.academy = () => {
   T.page('academy', h('div',{class:'col gap16'},
     h('div',null, h('h1',null,'الجسر الأكاديمي'), h('p',{class:'muted'},'تدريب مركّز على نمط IELTS وTOEFL، بمواد كتبناها خصيصاً لهذا التطبيق، وبدون نسخ من اختبارات رسمية.')),
     ready,
+    h('div',{class:'card col'}, h('div',{class:'b'},'مسار IELTS'), h('div',{class:'tabs'},[['academic','Academic'],['gt','General Training']].map(([k,l])=>h('button',{'aria-pressed':T.extra.track()===k,onclick:()=>{ T.extra.setTrack(k); T.refresh(); }},l))),
+      h('div',{class:'xs muted'},T.extra.track()==='gt'?'في General Training يختلف Reading وWriting عن Academic. متوفر لك هنا: رسائل المهمة 1 في معمل الكتابة. نصوص القراءة الخاصة بـ GT لم تُبنَ بعد، فتدريب القراءة هنا أكاديمي.':'Academic: مهمة 1 (وصف رسم أو جدول) ومهمة 2 (مقال) في معمل الكتابة.')),
+    T.errs&&T.errs.count()?T.errs.card():null,
     plc && plc.theta<3 ? h('div',{class:'hint'},'نصيحة: الأفضل أن تثبّت المحادثة أولاً حتى B1، لكن تقدر تجرّب أي قسم هنا من الآن.') : null,
     item('📚','المفردات الأكاديمية','40 كلمة في 4 مجموعات، مع تعريف ومثال',"acad-words", nW+'/40'),
     item('📖','معمل القراءة','نصوص أكاديمية بأسئلة صح/خطأ/غير مذكور وإكمال','acad-reading', cnt(ac.reading)+'/'+A.reading.length),
@@ -179,9 +182,10 @@ function listenLab(id){
 /* ---------- speaking ---------- */
 T.routes['acad-speaking'] = (params={}) => {
   const tab=params.tab||'ielts1'; const S=A.speaking;
-  const tabs=[['ielts1','IELTS الجزء 1'],['ielts2','IELTS الجزء 2'],['toefl','TOEFL مقابلة'],['repeat','استمع وكرّر']];
+  const tabs=[['ielts1','IELTS الجزء 1'],['ielts2','IELTS الجزء 2'],['ielts3','IELTS الجزء 3'],['toefl','TOEFL مقابلة'],['repeat','استمع وكرّر']];
   const list = tab==='ielts1' ? S.ielts1.map(t=>h('button',{class:'mission',onclick:()=>speakIelts1(t)}, h('div',{class:'ico'},'💬'),h('div',{class:'grow'},h('div',{class:'b en',dir:'ltr',style:{textAlign:'start'}},t.t),h('div',{class:'sm muted'},'3 أسئلة قصيرة'))))
     : tab==='ielts2' ? S.ielts2.map((c,i)=>h('button',{class:'mission',onclick:()=>speakIelts2(i)}, h('div',{class:'ico'},'🗒️'),h('div',{class:'grow'},h('div',{class:'b en',dir:'ltr',style:{textAlign:'start'}},c.t),h('div',{class:'sm muted'},'دقيقة تحضير ودقيقتا حديث'))))
+    : tab==='ielts3' ? T.extra.p3List()
     : tab==='toefl' ? S.toefl.map((q,i)=>h('button',{class:'mission',onclick:()=>speakToefl(i)}, h('div',{class:'ico'},'🎙️'),h('div',{class:'grow en block-en',dir:'ltr'},h('div',{class:'b'},q))))
     : [h('button',{class:'btn primary block',onclick:repeatDrill},'ابدأ تمرين «استمع وكرّر» (8 جمل)'), h('div',{class:'note'},'تسمع جملة ثم تعيدها بصوتك. إن كان التعرف على الصوت متاحاً نقارن كلامك بالجملة، وإلا نعتمد على تقييمك الصادق.')];
   T.page('academy', h('div',{class:'col gap16'}, back(),
@@ -246,10 +250,12 @@ function speakPractice(cfg){
 
 /* ---------- writing ---------- */
 T.routes['acad-writing'] = (params={}) => {
-  const tab=params.tab||'ielts'; const W=A.writing;
-  const tabs=[['ielts','مقال IELTS'],['disc','نقاش TOEFL'],['email','بريد TOEFL'],['build','بناء جملة'],['up','ارتقِ بأسلوبك'],['guide','أدوات ومراجع']];
+  const tab=params.tab||(T.extra.track()==='gt'?'gt':'ielts'); const W=A.writing;
+  const tabs=[['ielts','مقال IELTS'],['task1','IELTS مهمة 1'],['gt','رسالة GT'],['disc','نقاش TOEFL'],['email','بريد TOEFL'],['build','بناء جملة'],['up','ارتقِ بأسلوبك'],['guide','أدوات ومراجع']];
   let c;
   if(tab==='ielts') c=[h('div',{class:'note'},'المهمة 2 في IELTS: 250 كلمة على الأقل في حوالي 40 دقيقة. اختر موضوعاً:'), W.ielts2.map((p,i)=>h('button',{class:'mission',onclick:()=>writeIelts(i)}, h('div',{class:'ico'},'📝'),h('div',{class:'grow'},h('div',{class:'b en',dir:'ltr',style:{textAlign:'start'}},p.type),h('div',{class:'sm muted en',dir:'ltr',style:{textAlign:'start'}},p.q.slice(0,70)+'…'))))];
+  else if(tab==='task1') c=[h('div',{class:'note'},'Academic Task 1: تصف رسماً أو جدولاً في 150 كلمة على الأقل وحوالي 20 دقيقة. نظرة عامة أولاً ثم السمات الرئيسية.'), T.extra.t1List()];
+  else if(tab==='gt') c=[h('div',{class:'note'},'General Training Task 1: رسالة من 150 كلمة على الأقل في حوالي 20 دقيقة، وتغطي نقاطها الثلاث.'), h('div',{class:'card col'}, h('div',{class:'b'},'التحية والخاتمة حسب الرسمية'), T.extra.REG_GUIDE.map(g=>h('div',null,h('div',{class:'b sm'},g[0]),h('div',{class:'sm en',dir:'ltr',style:{textAlign:'start'}},g[1])))), T.extra.gtList()];
   else if(tab==='disc') c=[h('div',{class:'note'},'في TOEFL الجديد: تقرأ سؤال أستاذ ورأيين لطالبين، ثم تكتب مشاركتك بسرعة وبوضوح.'), W.toeflDisc.map((p,i)=>h('button',{class:'mission',onclick:()=>writeDisc(i)}, h('div',{class:'ico'},'💬'),h('div',{class:'grow en block-en',dir:'ltr'},h('div',{class:'b'},p.prof))))];
   else if(tab==='email') c=[h('div',{class:'note'},'كتابة بريد إلكتروني قصير: ضع التحية، ثم المشكلة، ثم الطلب، ثم الشكر.'), W.toeflEmail.map((p,i)=>h('button',{class:'mission',onclick:()=>writeEmail(i)}, h('div',{class:'ico'},'✉️'),h('div',{class:'grow en block-en',dir:'ltr'},h('div',{class:'sm'},p.slice(0,110)+'…'))))];
   else if(tab==='build') c=[h('div',{class:'note'},'ترتيب كلمات لتكوين جملة أكاديمية سليمة. هذا يشبه مهمة «Build a Sentence» في TOEFL.'), h('button',{class:'btn primary block',onclick:buildDrill},'ابدأ 8 جمل')];
@@ -275,6 +281,7 @@ function writeScreen(cfg){
     out.replaceChildren(h('div',{class:'hint'},n<cfg.min?'كتبت '+n+' كلمة، والهدف '+cfg.min+'. في الاختبار الحقيقي النقص في الطول يكلّفك درجات.':'الطول جيد. الآن الجودة.'));
     const box=h('div'); out.append(box);
     if(T.ai.on()) T.feedback.writingInto(box,{text:ta.value,task:cfg.task,mode:cfg.mode}); else box.append(statsCard(ta.value,{min:cfg.min,secs}));
+    if(cfg.after) out.append(cfg.after());
     out.append(h('div',{class:'row'},h('button',{class:'btn secondary grow',onclick:()=>T.go('acad-writing',{tab:cfg.tab})},'موضوع آخر'),h('button',{class:'btn ghost grow',onclick:()=>{ ta.disabled=false; sub.disabled=false; out.replaceChildren(); }},'عدّل نصّي'))); };
   const sub=h('button',{class:'btn primary block',onclick:submit},'انتهيت، قيّم كتابتي');
   T.mount(h('div',{class:'sess'}, h('div',{class:'sess-top'},h('div',{class:'wrap'},h('button',{class:'iconbtn','aria-label':'خروج',onclick:async()=>{ if(!ta.value.trim()||await T.confirm('تخرج الآن؟ النص الذي كتبته لن يُحفظ.','اخرج','danger')){ cleanup(); T.go('acad-writing',{tab:cfg.tab}); } }},T.icon('close')),h('div',{class:'grow b'},cfg.title),tm,wc)),
@@ -309,7 +316,7 @@ T.routes['acad-exam'] = () => {
       days!==null ? (days<=0 ? h('div',{class:'hint'},'الموعد قد مضى أو هو اليوم. اختر تاريخاً جديداً.') : (gap>0.2 ? h('div',{class:'hint'},'باقي '+days+' يوماً. لبلوغ الهدف خلالها تحتاج تقريباً '+Math.round(hrs*60/days)+' دقيقة يومياً'+(hrs*60/days>240?'، وهذا كثير جداً: فكّر في تأجيل الموعد أو خفض الهدف.':'.')) : h('div',{class:'hint'},'باقي '+days+' يوماً. ركّز على تدريب الاختبار.'))) : null); };
   T.page('academy', h('div',{class:'col gap16'}, back(),
     h('div',null,h('h1',null,'دليل الاختبار والخطة'),h('p',{class:'muted'},'ملخص لما تحتاج معرفته قبل أن تختار IELTS أو TOEFL.')),
-    planCard(),
+    planCard(), T.disclaimer(),
     h('div',{class:'card col'},h('h2',null,'IELTS Academic مقابل TOEFL iBT'),
       h('div',{class:'scroll-x'},h('table',{class:'t'},h('thead',null,h('tr',null,h('th',null,'الجانب'),h('th',{class:'en'},'IELTS Academic'),h('th',{class:'en'},'TOEFL iBT (من يناير 2026)'))),h('tbody',null,E_.rows.map(r=>h('tr',null,h('td',{class:'b'},r[0]),h('td',null,rich(r[1])),h('td',null,rich(r[2]))))))),
       h('div',{class:'xs muted'},'المصادر: ielts.org وets.org. التفاصيل قد تتغير، فتحقق من الموقع الرسمي قبل الحجز.')),
@@ -321,4 +328,5 @@ T.routes['acad-exam'] = () => {
       h('li',null,'TOEFL الجديد: أقصر وكله على الحاسوب، والأسئلة تتكيّف مع مستواك. مناسب إذا كنت مرتاحاً مع الكتابة على الحاسوب.'),
       h('li',null,'القاعدة الأهم: افتح صفحة قبول برنامجك واعرف أي اختبار ودرجة تقبل، ثم اختر.')))));
 };
+T.acad = { writeScreen, speakPractice, qFlow, statsCard, doneScreen };
 })();

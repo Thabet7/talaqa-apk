@@ -132,6 +132,7 @@ function report(rec, fresh){
     fresh && fresh.length ? h('details',{class:'card flat'}, h('summary',{class:'b',style:{cursor:'pointer'}},'راجع أسئلتك وإجاباتك ('+fresh.filter(o=>!o.ok).length+' خطأ)'),
       h('div',{class:'col mt16'}, fresh.map(o=>h('div',{class:'q col',style:{gap:'2px'}}, h('div',{class:'row'},h('span',{class:'tag '+(o.ok?'good':'bad')},o.ok?'صح':'خطأ'),h('div',{class:'en grow sm',dir:'ltr'},o.q.q.replace('___','[ … ]'))),
         !o.ok?h('div',{class:'en sm',dir:'ltr'},'إجابتك: '+chosenText(o)+' · الصحيح: '+correctText(o)):null, (!o.ok&&o.q.why)?h('div',{class:'sm'},rich(o.q.why)):null)))) : null,
+    T.disclaimer(),
     h('div',{class:'card soft col'}, h('div',{class:'b'},'الخطوة التالية'), h('div',{class:'sm'},'اختر نوع السؤال الأضعف أعلاه وتدرّب عليه في المعمل المناسب، ثم أعد المحاكاة بعد أسبوع لتقارن. الكتابة والتحدث لهما معملان بمؤقت في الأكاديمي.'),
       h('div',{class:'row wrap'}, h('button',{class:'btn primary grow',onclick:()=>T.go('acad-mock',{go:1})},'محاكاة جديدة'), h('button',{class:'btn secondary grow',onclick:()=>T.go('academy')},'الأكاديمي'))));
 }
@@ -157,6 +158,7 @@ T.routes['acad-mock'] = async (params={}) => {
   if(audioOK){ secs.listening=await doSection('listening',ex,2); if(T.cur.name!=='acad-mock') return; }
   secs.gram=await doSection('gram',ex,audioOK?3:2); if(T.cur.name!=='acad-mock') return;
   const an=analyse(secs);
+  if(T.errs) secs.gram.out.filter(o=>!o.ok).forEach(o=>T.errs.add({id:'gv:'+o.q.q,q:o.q.q,o:o.q.o,a:0,topic:o.topic,src:'mock'}));
   const rec={ date:T.today(), ids:ex.ids, score:an.score, total:an.total, unanswered:an.unanswered, types:an.types, topics:an.topics, tf:an.tf, spell:an.spell.length,
     secs:{} };
   Object.keys(secs).forEach(k=>{ const s=secs[k]; rec.secs[k]=[s.out.filter(o=>o.ok).length, s.out.length, s.used, s.timeout?1:0, s.limit]; });

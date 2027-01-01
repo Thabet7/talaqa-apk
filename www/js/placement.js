@@ -246,6 +246,7 @@ T.routes.ptresult = (params={}) => {
   const startId = D.startMission[Math.round(T.clamp(r.theta,1,6))];
   const miss = (T.data.missions||[]).find(m=>m.id===startId);
   const wrongList = r.wrong.map(i=>D.gv[i]).filter(Boolean);
+  if(params.fresh && T.errs) wrongList.forEach(it=>T.errs.add({id:'gv:'+it[1],q:it[1],o:[it[2]].concat(it[3]),a:0,topic:it[4],src:'placement'}));
   const aiBox = h('div');
   const content = h('div',{class:'col gap16'},
     h('div',{class:'card brand col',style:{textAlign:'center',gap:'6px'}},
@@ -262,7 +263,7 @@ T.routes.ptresult = (params={}) => {
         h('div',{class:'stat'},h('b',{class:'en'},lo+'–'+hi),h('span',null,'IELTS')),
         h('div',{class:'stat'},h('b',{class:'en'},band.toFixed(1)),h('span',null,'TOEFL 1–6')),
         h('div',{class:'stat'},h('b',{class:'en'},'≈ '+T.toeflOld(band)+'+'),h('span',null,'TOEFL 0–120'))),
-      h('div',{class:'xs muted'},'مقارنة تقريبية مبنية على جداول ETS (TOEFL الجديد 1–6 المرتبط بـ CEFR، ومطابقة IELTS). هي ليست علامة رسمية، ولا بديل عن الاختبار الحقيقي.')),
+      h('div',{class:'xs muted'},'مقارنة تقريبية مبنية على جداول ETS (TOEFL الجديد 1–6 المرتبط بـ CEFR، ومطابقة IELTS). هي ليست علامة رسمية، ولا بديل عن الاختبار الحقيقي.'), T.disclaimer()),
     h('div',{class:'card col'}, h('h2',null,'أين أنت من أبواب الجامعات؟'), tierRows,
       h('div',{class:'xs muted'},'أمثلة رسمية وقت إعداد التطبيق: أكسفورد (حسب البرنامج) IELTS 7.0 إلى 7.5، وMIT للدراسات العليا يوصي بـ IELTS 7 أو TOEFL 100، وHarvard GSAS يطلب 6.5 أو 80 كحد أدنى. المتطلبات تتغير، وبعض الجامعات راجعت قبول TOEFL الجديد، فتحقّق دائماً من صفحة برنامجك.')),
     weak.length ? h('div',{class:'card col'}, h('h2',null,'نقاط نركّز عليها'), h('div',{class:'row wrap'}, weak.map(([k,v])=>h('span',{class:'tag bad'},D.topics[k]+' ('+v.w+'/'+v.n+')'))), h('div',{class:'sm muted'},'ستظهر هذه النقاط داخل مهام المحادثة كملاحظات قصيرة.')) : null,

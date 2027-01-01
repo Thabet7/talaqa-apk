@@ -20,7 +20,7 @@ function renderFeedback(box, r, kind){
     str(r.improved) ? section('نسخة محسّنة بنفس أفكارك', h('div',{class:'card flat en block-en',dir:'ltr'},str(r.improved)), h('button',{class:'btn secondary sm',style:{alignSelf:'flex-start'},onclick:()=>T.tts.speak(str(r.improved).slice(0,600))},'استمع إليها')) : null,
     ups.length ? section('ارتقِ بمفرداتك', ups.map(u=>h('div',{class:'row en',dir:'ltr'}, h('span',{class:'muted'},str(u.basic)), h('span',null,'→'), h('span',{class:'b'},str(u.better))))) : null,
     str(r.next_ar) ? h('div',{class:'note'},'الخطوة التالية: '+str(r.next_ar)) : null,
-    h('div',{class:'xs muted'},'تقدير تعليمي من الذكاء الاصطناعي، وليس علامة رسمية.')));
+    h('div',{class:'xs muted'},'تقدير تدريبي من الذكاء الاصطناعي، ولا يساوي تقييم ممتحن بشري. الدرجة الرسمية يحددها الاختبار المعتمد.')));
 }
 function run(box, prompt, kind){
   box.replaceChildren(spinner());
@@ -29,6 +29,8 @@ function run(box, prompt, kind){
 const fb = T.feedback = {
   writingInto(box, {text, task, mode}){
     const m = mode==='ielts' ? 'IELTS Academic Writing Task 2. Criteria: Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy. "band" is the IELTS overall band from 0 to 9 in steps of 0.5.'
+      : mode==='ielts1' ? 'IELTS Academic Writing Task 1 (describe a chart, graph or table; 150+ words). Criteria: Task Achievement (overview, key features, data accuracy), Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy. "band" is the IELTS overall band from 0 to 9 in steps of 0.5. Penalise opinions, explanations not in the data, and missing overview.'
+      : mode==='gt1' ? 'IELTS General Training Writing Task 1 (a letter; 150+ words). Criteria: Task Achievement (all three bullet points covered, purpose clear, tone suits the register), Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy. "band" is the IELTS overall band from 0 to 9 in steps of 0.5.'
       : mode==='toefl' ? 'TOEFL iBT Writing (new 2026 format). "band" is on the TOEFL 1 to 6 scale in steps of 0.5. Criteria: Task fulfilment, Organisation and development, Language use.'
       : 'General CEFR assessment. "band" must be null.';
     run(box, 'You are an experienced IELTS and TOEFL examiner and an English teacher for Arabic-speaking learners.\nAssess the learner text below.\nTask prompt: '+task+'\nScoring mode: '+m+'\nLearner text:\n"""\n'+text+'\n"""\nReturn ONLY a JSON object with exactly these keys: {"level":"CEFR level like B1","band":number or null,"criteria":[{"name":"criterion name in English","score":number,"comment_ar":"one short Arabic sentence"}],"strengths_ar":["up to 3 short Arabic sentences"],"issues":[{"quote":"short exact quote from the learner text","fix":"corrected version","why_ar":"short Arabic explanation"}],"improved":"improved version of the whole text with the same ideas in natural academic English","upgrades":[{"basic":"a basic phrase used by the learner","better":"a stronger alternative"}],"next_ar":"one concrete next step in Arabic"}\nRules: be honest but encouraging; at most 5 issues (the most important); every *_ar field must be written in Arabic; "quote" must be copied from the learner text.', mode);

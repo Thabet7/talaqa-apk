@@ -320,3 +320,8 @@ button.chip.on{color:var(--brand-ink,#fff)}
 .pdots i.on{background:var(--good)}
 .pdots i.cur{box-shadow:0 0 0 2px var(--brand);background:var(--brand-soft)}
 .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+/* disclaimer, charts, notebook */
+.disclaimer{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;line-height:1.6}
+.cs1{fill:var(--brand);background:var(--brand)} .cs2{fill:#C98A00;background:#C98A00}
+.cl1{stroke:var(--brand)} .cl2{stroke:#C98A00}
+.swatch.cs1{background:var(--brand)} .swatch.cs2{background:#C98A00}

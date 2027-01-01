@@ -99,6 +99,7 @@ T.routes.home = () => {
     energyRow,
     T.rewards.chestCard(),
     T.plan.card(),
+    T.errs.card(),
     T.remind.offerCard(),
     T.shopCard(),
     (!T.S.placement||part) ? h('div',{class:'card goldsoft col'}, h('h3',null,part?'عندك اختبار غير مكتمل':'حدّد مستواك'), h('p',{class:'sm'},part?'تكمل من حيث وقفت.':'اختبار تكيّفي يحدد مستواك ويقدّر ما يقابله في IELTS وTOEFL.'), h('button',{class:'btn primary',onclick:()=>T.go('placement')},part?'أكمل الاختبار':'ابدأ الاختبار')) : null,
